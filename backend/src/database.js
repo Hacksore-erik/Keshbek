@@ -67,3 +67,21 @@ export async function upsertYandexUser(user) {
     ${user.email}, CurrentUtcTimestamp(), CurrentUtcTimestamp()
   )`;
 }
+
+
+export async function getUserState(userId) {
+  const client = await getDatabase();
+  const result = await client`SELECT settings_json FROM user_settings WHERE user_id = ${userId}`;
+  const row = result?.[0]?.[0];
+  if (!row?.settings_json) return null;
+  const value = row.settings_json;
+  if (typeof value === "string") return JSON.parse(value);
+  return value;
+}
+
+export async function saveUserState(userId, state) {
+  const client = await getDatabase();
+  const payload = JSON.stringify(state);
+  await client`UPSERT INTO user_settings (user_id, settings_json, updated_at)
+    VALUES (${userId}, CAST(${payload} AS JsonDocument), CurrentUtcTimestamp())`;
+}
