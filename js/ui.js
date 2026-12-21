@@ -9,7 +9,11 @@ export function renderOffers(offers, filter = "Все") {
   $("#activeCount").textContent = offers.length;
   $("#bankCount").textContent = new Set(offers.map(item => item.bank)).size;
   if (!visible.length) { list.innerHTML = '<div class="empty-state">Пока нет предложений. Добавьте скриншот или создайте категорию вручную.</div>'; return; }
-  list.innerHTML = visible.map(item => `<article class="offer-card"><div class="bank-mark">${escapeHtml(item.bank.slice(0,1))}</div><div class="offer-main"><strong>${escapeHtml(item.category)}</strong><span>${escapeHtml(item.bank)} · ${escapeHtml(item.period || "Срок не указан")}</span></div><div class="offer-rate">${Number(item.rate)}%</div></article>`).join("");
+  list.innerHTML = visible.map(item => {
+    const bankClass = bankStyle(item.bank);
+    const initials = bankInitials(item.bank);
+    return `<article class="offer-card"><div class="bank-mark ${bankClass}" aria-hidden="true"><span>${initials}</span></div><div class="offer-main"><strong>${escapeHtml(item.category)}</strong><span>${escapeHtml(item.bank)} · ${escapeHtml(item.period || "Срок не указан")}</span></div><div class="offer-rate">${Number(item.rate)}%</div></article>`;
+  }).join("");
 }
 export function renderFilters(banks, active, onSelect) {
   const root = $("#bankFilters");
@@ -31,3 +35,20 @@ export function addReviewRow(root, item = {category:"",rate:""}) {
   row.children[2].addEventListener("click", () => row.remove()); root.append(row);
 }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
+
+function bankStyle(bank) {
+  const value = String(bank || "").toLowerCase();
+  if (value.includes("альфа")) return "bank-mark--alfa";
+  if (value.includes("т-") || value.includes("тинькофф")) return "bank-mark--t";
+  if (value.includes("сбер")) return "bank-mark--sber";
+  if (value.includes("втб")) return "bank-mark--vtb";
+  return "bank-mark--other";
+}
+function bankInitials(bank) {
+  const value = String(bank || "").toLowerCase();
+  if (value.includes("альфа")) return "А";
+  if (value.includes("т-") || value.includes("тинькофф")) return "Т";
+  if (value.includes("сбер")) return "С";
+  if (value.includes("втб")) return "В";
+  return value.slice(0, 1).toUpperCase() || "?";
+}
