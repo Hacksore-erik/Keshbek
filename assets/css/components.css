@@ -73,7 +73,7 @@
 @media (min-width:700px) { .selected-category { flex-basis:148px; } }
 
 /* Promo carousel */
-.promo-carousel { position:relative; width:85%; margin:4px auto 17px; overflow:hidden; border-radius:20px; background:#42118d; box-shadow:0 9px 24px rgba(80,34,150,.15); touch-action:pan-y; }
+.promo-carousel { position:relative; margin:4px 0 17px; overflow:hidden; border-radius:20px; background:#42118d; box-shadow:0 9px 24px rgba(80,34,150,.15); touch-action:pan-y; }
 .promo-track { position:relative; width:100%; aspect-ratio:16/9; }
 .promo-slide { position:absolute; inset:0; display:block; opacity:0; pointer-events:none; transition:opacity .45s ease; }
 .promo-slide.active { opacity:1; pointer-events:auto; }
