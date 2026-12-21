@@ -100,8 +100,14 @@
       <div class="add-method-heading"><h2>Добавить категории</h2><button class="icon-button close-button" id="closeAddMethod" aria-label="Закрыть">×</button></div>
       <p>Выберите, как добавить банковские предложения.</p>
       <button class="add-method-option" id="addByScreenshot"><span>▧</span><span><strong>По скриншоту</strong><small>Распознаем категории автоматически</small></span><b>›</b></button>
-      <button class="add-method-option" id="addManually"><span>✎</span><span><strong>Вручную</strong><small>Добавьте категории по одной</small></span><b>›</b></button>
-      <button class="add-method-option" id="addQuickEntry"><span>☷</span><span><strong>Быстрый ввод</strong><small>Вставьте сразу список категорий</small></span><b>›</b></button>
+      <button class="add-method-option entry-banner entry-banner-manual" id="addManually">
+        <span class="entry-banner-art" aria-hidden="true">✎</span>
+        <span class="entry-banner-copy"><strong>Ввести вручную</strong><small>Добавьте категории по одной</small><em>Например, рестораны</em></span><b>›</b>
+      </button>
+      <button class="add-method-option entry-banner entry-banner-quick" id="addQuickEntry">
+        <span class="entry-banner-art" aria-hidden="true">✦</span>
+        <span class="entry-banner-copy"><strong>Быстрый ввод</strong><small>Вставьте сразу несколько категорий</small><em>Например, рестораны</em></span><b>›</b>
+      </button>
     </div>
   </dialog>
   <section class="app-page entry-page" id="reviewDialog" hidden>
