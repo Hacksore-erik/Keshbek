@@ -40,3 +40,14 @@ h3 { margin:0 0 6px; font-size:17px; }
   color:transparent;
   -webkit-text-fill-color:transparent;
 }
+
+
+.brand-version {
+  align-self: center;
+  margin: 3px 0 0 7px;
+  color: #9a8eae;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .15px;
+  line-height: 1;
+}
