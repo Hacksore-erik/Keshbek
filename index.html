@@ -95,21 +95,16 @@
       <button class="nav-item" data-page="history"><span>◷</span>История</button>
     </nav>
   </div>
-  <dialog class="add-method-dialog" id="addMethodDialog">
-    <div class="add-method-inner">
-      <div class="add-method-heading"><h2>Добавить категории</h2><button class="icon-button close-button" id="closeAddMethod" aria-label="Закрыть">×</button></div>
-      <p>Выберите, как добавить банковские предложения.</p>
-      <button class="add-method-option" id="addByScreenshot"><span>▧</span><span><strong>По скриншоту</strong><small>Распознаем категории автоматически</small></span><b>›</b></button>
-      <button class="add-method-option entry-banner entry-banner-manual" id="addManually">
-        <span class="entry-banner-art" aria-hidden="true">✎</span>
-        <span class="entry-banner-copy"><strong>Ввести вручную</strong><small>Добавьте категории по одной</small><em>Например, рестораны</em></span><b>›</b>
-      </button>
-      <button class="add-method-option entry-banner entry-banner-quick" id="addQuickEntry">
-        <span class="entry-banner-art" aria-hidden="true">✦</span>
-        <span class="entry-banner-copy"><strong>Быстрый ввод</strong><small>Вставьте сразу несколько категорий</small><em>Например, рестораны</em></span><b>›</b>
-      </button>
+  <section class="app-page entry-page method-choice-page" id="addMethodDialog" hidden>
+    <div class="entry-page-inner">
+      <div class="entry-page-top"><button class="entry-back" type="button" id="closeAddMethod" aria-label="Назад">‹</button><div><p class="eyebrow">КЭШБЕКУС ПОМОЖЕТ</p><h1>Добавить категории</h1></div><span class="entry-top-spacer"></span></div>
+      <p class="dialog-hint">Выбери удобный способ — соберём все предложения в одном месте.</p>
+      <button class="method-banner method-banner-scan" id="addByScreenshot" type="button"><img src="./assets/images/entry-scan.svg" alt="" /><span class="method-banner-arrow">›</span></button>
+      <button class="method-banner method-banner-manual" id="addManually" type="button"><img src="./assets/images/entry-manual.svg" alt="" /><span class="method-banner-arrow">›</span></button>
+      <button class="method-banner method-banner-quick" id="addQuickEntry" type="button"><img src="./assets/images/entry-quick.svg" alt="" /><span class="method-banner-arrow">›</span></button>
+      <p class="method-choice-footnote">✦ Всё просто: выбери способ и добавь свой кэшбэк.</p>
     </div>
-  </dialog>
+  </section>
   <section class="app-page entry-page" id="reviewDialog" hidden>
     <div class="entry-page-inner">
       <div class="entry-page-top"><button class="entry-back" type="button" id="closeEntryPage" aria-label="Назад">‹</button><div><p class="eyebrow" id="reviewEyebrow">РУЧНОЕ ДОБАВЛЕНИЕ</p><h1 id="reviewTitle">Ввести вручную</h1></div><span class="entry-top-spacer"></span></div>
