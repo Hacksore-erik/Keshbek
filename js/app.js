@@ -47,6 +47,7 @@ $("#screenshotInput").addEventListener("change", async event => {
       } catch (error) {
         failedFiles++;
         console.warn("Ошибка обработки изображения", files[index].name, error);
+        $("#recognitionStatus").textContent = `Не удалось обработать ${files[index].name}: ${error?.message || "ошибка OCR"}`;
       }
     }
 
