@@ -1,12 +1,10 @@
-const RATE_TOKEN = /^(\d{1,2}(?:[.,]\d{1,2})?)\s*%$/;
 const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\s+/g, " ").trim();
-
-const EXCLUDED = /^(?:перейти|закрыть|условия|программ|лояльности|[?？]+)$/i;
-const AD_COPY = /(?:кэшбэк\s*до|ж\s*\/\s*д|билет|путешеств|добавьте|в\s+свои\s+планы)/i;
-const FOOTER = /условия\s+программ\s+лояльности/i;
 const TITLE = /повышенный\s+кэшбэк/i;
+const FOOTER = /условия\s+программ\s+лояльности/i;
+const AD_MARKER = /(?:кэшбэк\s*до|ж\s*\/\s*д|билет|путешеств|добавьте|в\s+свои\s+планы)/i;
+const UI_ONLY = /^(?:перейти|закрыть|условия|программ|лояльности|[?？]+|т-?банк)$/i;
 
-function readTokens(input) {
+function tokensFrom(input) {
   return (input?.words || []).filter(w => w?.bbox &&
     [w.bbox.x0,w.bbox.y0,w.bbox.x1,w.bbox.y1].every(Number.isFinite) &&
     clean(w.text)
@@ -14,114 +12,130 @@ function readTokens(input) {
     text: clean(w.text),
     x0: w.bbox.x0, x1: w.bbox.x1,
     y0: w.bbox.y0, y1: w.bbox.y1,
-    cy: (w.bbox.y0 + w.bbox.y1) / 2
-  })).sort((a,b) => a.cy-b.cy || a.x0-b.x0);
+    cy: (w.bbox.y0+w.bbox.y1)/2,
+    h: Math.max(1,w.bbox.y1-w.bbox.y0)
+  })).sort((a,b)=>a.cy-b.cy || a.x0-b.x0);
 }
 
-function groupRows(tokens) {
+function clusterRows(tokens) {
+  if (!tokens.length) return [];
+  const heights = tokens.map(t=>t.h).sort((a,b)=>a-b);
+  const median = heights[Math.floor(heights.length/2)] || 16;
+  const tolerance = Math.max(10,Math.min(26,median*0.9));
   const rows = [];
   for (const token of tokens) {
-    let row = rows.find(r => Math.abs(r.cy-token.cy) <= 12);
+    let row = rows.find(r=>Math.abs(r.cy-token.cy)<=tolerance);
     if (!row) {
-      row = { tokens: [], cy: token.cy, y0: token.y0, y1: token.y1 };
+      row={tokens:[],cy:token.cy,y0:token.y0,y1:token.y1};
       rows.push(row);
     }
     row.tokens.push(token);
-    row.cy = row.tokens.reduce((sum,t) => sum+t.cy, 0) / row.tokens.length;
-    row.y0 = Math.min(row.y0,token.y0);
-    row.y1 = Math.max(row.y1,token.y1);
+    row.cy=row.tokens.reduce((s,t)=>s+t.cy,0)/row.tokens.length;
+    row.y0=Math.min(row.y0,token.y0);
+    row.y1=Math.max(row.y1,token.y1);
   }
-  return rows.sort((a,b)=>a.cy-b.cy).map(row => ({
-    ...row,
-    tokens: row.tokens.sort((a,b)=>a.x0-b.x0),
-    text: clean(row.tokens.map(t=>t.text).join(" "))
-  }));
+  return rows.sort((a,b)=>a.cy-b.cy).map(row=>{
+    row.tokens.sort((a,b)=>a.x0-b.x0);
+    row.text=clean(row.tokens.map(t=>t.text).join(" "));
+    return row;
+  });
 }
 
-function findRate(tokens) {
+function extractRate(tokens) {
   for (let i=0;i<tokens.length;i++) {
-    const direct = tokens[i].text.match(RATE_TOKEN);
-    if (direct) return { token:tokens[i], rate:Number(direct[1].replace(",",".")), index:i };
-    if (/^\d{1,2}(?:[.,]\d{1,2})?$/.test(tokens[i].text) && tokens[i+1]?.text === "%") {
-      return { token:tokens[i], rate:Number(tokens[i].text.replace(",",".")), index:i, lastIndex:i+1 };
+    const token=tokens[i];
+    let match=token.text.match(/^(\d{1,2}(?:[.,]\d{1,2})?)\s*%$/);
+    if (match) return {rate:Number(match[1].replace(",",".")),last:i,token};
+    if (/^\d{1,2}(?:[.,]\d{1,2})?$/.test(token.text) && /^%$/.test(tokens[i+1]?.text || "")) {
+      return {rate:Number(token.text.replace(",",".")),last:i+1,token};
     }
+    match=token.text.match(/^(\d{1,2}(?:[.,]\d{1,2})?)%(.+)$/);
+    if (match) return {rate:Number(match[1].replace(",",".")),last:i,token,tail:match[2]};
   }
   return null;
 }
 
-function categoryText(row, rate, width) {
-  const after = row.tokens.slice((rate.lastIndex ?? rate.index)+1)
-    .filter(t => t.x0 >= rate.token.x1-2 && t.x0 < width*0.76)
-    .map(t=>t.text)
-    .filter(t => !EXCLUDED.test(t));
-  return clean(after.join(" "));
-}
-
-function normalizeCategory(value) {
-  return clean(value)
+function categoryFromRow(row, rate, width) {
+  const rightLimit=width*0.84;
+  const parts=[];
+  if (rate.tail) parts.push(rate.tail);
+  for (const token of row.tokens.slice(rate.last+1)) {
+    if (token.x0>rightLimit || UI_ONLY.test(token.text)) continue;
+    // Ignore right-side action buttons and question-mark help controls.
+    if (/^(?:перейти|[?？]+)$/i.test(token.text)) continue;
+    parts.push(token.text);
+  }
+  return clean(parts.join(" "))
     .replace(/^[|:—–-]+|[|:—–-]+$/g,"")
     .replace(/[?？]+$/,"")
     .trim();
 }
 
+function normalizeCategory(value) {
+  return clean(value)
+    .replace(/^(?:все покупки|шопинг в городе|супермаркеты в городе|супермаркеты|спорттовары|перекр[её]сток доставка|яндекс лавка)$/i, m=>m)
+    .replace(/[?？]+$/,"")
+    .trim();
+}
+
 export function parseTBankOffers(input) {
-  const width = Number(input?.width) || 0;
-  const height = Number(input?.height) || 0;
+  const width=Number(input?.width)||0;
+  const height=Number(input?.height)||0;
   if (!width || !height) return [];
 
-  const rows = groupRows(readTokens(input));
+  const rows=clusterRows(tokensFrom(input));
   if (!rows.length) return [];
 
-  const titleRow = rows.find(row => TITLE.test(row.text));
-  const footerRow = rows.find(row => FOOTER.test(row.text));
-  const listStart = titleRow ? titleRow.y1 + height*0.035 : height*0.22;
-  const listEnd = footerRow ? footerRow.y0 : height*0.62;
+  const title=rows.find(r=>TITLE.test(r.text));
+  const footer=rows.find(r=>FOOTER.test(r.text));
+  if (!title) return [];
 
-  const found = [];
-  for (let i=0;i<rows.length;i++) {
-    const row = rows[i];
-    if (row.cy < listStart || row.cy >= listEnd) continue;
-    const rate = findRate(row.tokens);
-    if (!rate || rate.token.x0 > width*0.29 || !(rate.rate>0 && rate.rate<=100)) continue;
+  // The offer list begins below the heading. If an ad banner is present,
+  // its first OCR marker closes the list before its percentage can be parsed.
+  const listTop=title.y1+Math.max(8,height*0.018);
+  const footerTop=footer?.y0 ?? height*0.72;
+  const adRows=rows.filter(r=>r.cy>listTop && r.cy<footerTop && AD_MARKER.test(r.text));
+  const adTop=adRows.length ? Math.min(...adRows.map(r=>r.y0)) : footerTop;
+  const listBottom=Math.min(footerTop,adTop);
 
-    // The percentage is positioned in the left text column on T-Bank offer rows.
-    // The ad banner's "5%" is farther right and therefore cannot become an offer.
-    let category = categoryText(row,rate,width);
+  const offers=[];
+  for (const row of rows) {
+    if (row.cy<listTop || row.cy>=listBottom) continue;
+    const rate=extractRate(row.tokens);
+    if (!rate || !(rate.rate>0 && rate.rate<=100)) continue;
+    // Real offer percentages sit in the left content column; banner percentages
+    // are excluded by the ad boundary above.
+    if (rate.token.x0>width*0.34) continue;
 
-    // T-Bank can wrap long category names onto the next line (e.g. "Супермаркеты / в Городе").
-    if (i+1<rows.length) {
-      const next = rows[i+1];
-      const gap = next.y0-row.y1;
-      const nextStartsAtCategoryColumn = next.tokens[0]?.x0 <= rate.token.x0+22;
-      const nextHasNoRate = !findRate(next.tokens);
-      if (!category || (gap>=0 && gap<=42 && nextStartsAtCategoryColumn && nextHasNoRate)) {
-        if (gap>=0 && gap<=42 && nextStartsAtCategoryColumn && nextHasNoRate &&
-            !AD_COPY.test(next.text) && next.cy<listEnd) {
-          const continuation = clean(next.tokens
-            .filter(t=>t.x0<width*0.76 && !EXCLUDED.test(t.text))
-            .map(t=>t.text).join(" "));
-          category = clean(category+" "+continuation);
-        }
+    let category=normalizeCategory(categoryFromRow(row,rate,width));
+    if (!category || category.length<2 || category.length>65) continue;
+    if (AD_MARKER.test(category) || UI_ONLY.test(category)) continue;
+
+    // Join a wrapped category continuation (e.g. "Супермаркеты" + "в Городе").
+    const next=rows.find(r=>r.cy>row.cy && r.cy-row.cy<=Math.max(46,height*0.045));
+    if (next && !extractRate(next.tokens) && next.cy<listBottom &&
+        next.tokens[0]?.x0 < width*0.36 && !AD_MARKER.test(next.text) &&
+        !FOOTER.test(next.text)) {
+      const continuation=clean(next.tokens
+        .filter(t=>t.x0<width*0.84 && !UI_ONLY.test(t.text))
+        .map(t=>t.text).join(" "));
+      if (continuation && !/^(?:перейти|закрыть)$/i.test(continuation)) {
+        category=normalizeCategory(category+" "+continuation);
       }
     }
 
-    category = normalizeCategory(category);
-    if (!category || category.length<2 || category.length>65 || AD_COPY.test(category)) continue;
-    if (/^(?:от|до)\s*\d+$/i.test(category)) continue;
-
-    found.push({category,rate:rate.rate,condition:"",period:"",limit:""});
+    offers.push({category,rate:rate.rate,condition:"",period:"",limit:""});
   }
 
-  return found.filter((offer,index,all)=>
+  return offers.filter((offer,index,all)=>
     all.findIndex(other=>other.category.toLocaleLowerCase("ru")===offer.category.toLocaleLowerCase("ru") && other.rate===offer.rate)===index
   );
 }
 
 export function looksLikeTBankScreen(input) {
-  const text = typeof input === "string" ? input : input?.text || "";
-  const lower = text.toLocaleLowerCase("ru");
-  return TITLE.test(lower) ||
-    (/декабр/.test(lower) && /кэшбэк/.test(lower)) ||
-    (/добавьте путешествие/.test(lower) && /билет/.test(lower)) ||
-    (/кэшбэк/.test(lower) && /условия программ лояльности/.test(lower));
+  const text=(typeof input==="string"?input:input?.text||"").toLocaleLowerCase("ru");
+  return TITLE.test(text) ||
+    (/декабр/.test(text) && /кэшбэк/.test(text)) ||
+    (/добавьте путешествие/.test(text) && /билет/.test(text)) ||
+    (/кэшбэк/.test(text) && /условия программ лояльности/.test(text));
 }
