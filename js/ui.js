@@ -75,10 +75,10 @@ export function addReviewRow(root, item = {category:"",rate:"",condition:""}) {
   const icon = categoryIcon(item.category || "");
   row.innerHTML = `
     <span class="recognized-icon" aria-hidden="true">${icon}</span>
-    <input class="recognized-category" aria-label="Категория" placeholder="Название категории">
+    <input class="recognized-category" aria-label="Категория" placeholder="Категория, например «Супермаркеты»">
     <input class="recognized-rate" aria-label="Процент кэшбэка" type="number" min="0" max="100" step="0.1" placeholder="%" inputmode="decimal">
     <button class="recognized-delete" type="button" aria-label="Удалить категорию">×</button>
-    <input class="recognized-condition" aria-label="Условие или ограничение" placeholder="Условие или ограничение — необязательно">
+    <input class="recognized-condition" aria-label="Условие или ограничение" placeholder="Условие: от 1 000 ₽ (необязательно)">
   `;
   row.querySelector(".recognized-category").value = item.category || "";
   row.querySelector(".recognized-rate").value = item.rate ?? "";
