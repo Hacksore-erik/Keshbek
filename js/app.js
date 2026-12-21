@@ -46,6 +46,7 @@ function renderUpdateReminder() {
     window.scrollTo(0,0);
   }));
 }
+function escapeHtml(value) { return String(value).replace(/[&<>"\']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
 function escapeAttribute(value) { return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
 
 function refresh() {
