@@ -139,3 +139,42 @@ $("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; a
 $("#resetCategoryButton").addEventListener("click", () => { activeCategory = "Все"; refresh(); });
 $("#profileButton").addEventListener("click", () => showToast("Профиль появится в следующей версии."));
 refresh();
+
+
+// Promotional banner carousel: autoplay, dot navigation and touch swipe.
+(() => {
+  const carousel = $("#promoCarousel");
+  if (!carousel) return;
+  const slides = [...carousel.querySelectorAll(".promo-slide")];
+  const dots = [...carousel.querySelectorAll(".promo-dot")];
+  if (slides.length < 2) return;
+  let current = 0;
+  let timer;
+  let startX = 0;
+  const show = index => {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.classList.toggle("active", i === current);
+      slide.setAttribute("aria-hidden", String(i !== current));
+    });
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === current);
+      dot.setAttribute("aria-pressed", String(i === current));
+    });
+  };
+  const restart = () => {
+    window.clearInterval(timer);
+    timer = window.setInterval(() => show(current + 1), 5000);
+  };
+  dots.forEach((dot, i) => dot.addEventListener("click", () => { show(i); restart(); }));
+  carousel.addEventListener("touchstart", event => { startX = event.changedTouches[0].clientX; }, {passive:true});
+  carousel.addEventListener("touchend", event => {
+    const delta = event.changedTouches[0].clientX - startX;
+    if (Math.abs(delta) > 40) { show(current + (delta < 0 ? 1 : -1)); restart(); }
+  }, {passive:true});
+  carousel.addEventListener("mouseenter", () => window.clearInterval(timer));
+  carousel.addEventListener("mouseleave", restart);
+  document.addEventListener("visibilitychange", () => document.hidden ? window.clearInterval(timer) : restart());
+  show(0);
+  restart();
+})();
