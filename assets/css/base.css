@@ -104,3 +104,38 @@ body.app-ready .loading-screen {
 @media (prefers-reduced-motion: reduce) {
   .loading-screen, .loading-screen__progress span { transition:none; animation:none; }
 }
+
+
+/* Subtle winter snowfall over the brand wordmark */
+.brand { position:relative; isolation:isolate; overflow:visible; }
+.brand::before,
+.brand::after {
+  content:"";
+  position:absolute;
+  inset:-5px -3px;
+  z-index:2;
+  pointer-events:none;
+  background-repeat:repeat;
+  opacity:.72;
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,.98) 0 1.2px,transparent 1.8px),
+    radial-gradient(circle,rgba(255,255,255,.85) 0 1px,transparent 1.7px),
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1.4px,transparent 2px);
+  background-size:37px 43px,53px 61px,71px 79px;
+  background-position:4px 0,19px 13px,31px 27px;
+  animation:brand-snow-fall 5.5s linear infinite;
+}
+.brand::after {
+  opacity:.48;
+  background-size:47px 57px,67px 73px,83px 91px;
+  background-position:12px 9px,29px 21px,43px 37px;
+  animation-duration:8s;
+  animation-delay:-3s;
+}
+@keyframes brand-snow-fall {
+  from { transform:translateY(-7px); }
+  to { transform:translateY(9px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand::before,.brand::after { animation:none; }
+}
