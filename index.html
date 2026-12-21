@@ -7,17 +7,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Кэшбекус">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.53">
-  <link rel="icon" type="image/png" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.53">
+  <link rel="apple-touch-icon" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.54">
+  <link rel="icon" type="image/png" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.54">
   <meta name="description" content="Кэшбекус — все банковские предложения в одном месте">
   <link rel="preload" as="image" href="./assets/images/loading-background.webp" fetchpriority="high">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin>
   <title>Кэшбекус</title>
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.53">
-  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.53">
-  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.53">
-  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.53">
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.54">
+  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.54">
+  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.54">
+  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.54">
 </head>
 <body>
   <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite">
@@ -27,7 +27,7 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Кэшбекус">
-        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.53</span>
+        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.54</span>
       </a>
       <button class="icon-button" id="profileButton" aria-label="Профиль">Э</button>
     </header>
@@ -76,7 +76,7 @@
         <span class="profile-user-copy"><strong>Мой профиль</strong><small>Личные данные и настройки</small></span>
         <span class="profile-chevron">›</span>
       </button>
-      <section class="profile-promo profile-promo-image" aria-label="Кэшбекус — Всё под контролем"><img src="assets/images/banners/profile-banner.png.PNG?v=beta-1.53" alt="Кэшбекус. Всё под контролем. Управляйте банками, категориями и своими предложениями в одном месте."></section>
+      <section class="profile-promo profile-promo-image" aria-label="Кэшбекус — Всё под контролем"><img src="assets/images/banners/profile-banner.png.PNG?v=beta-1.54" alt="Кэшбекус. Всё под контролем. Управляйте банками, категориями и своими предложениями в одном месте."></section>
       <div class="profile-menu">
         <button class="profile-menu-item" data-profile-action="banks"><span class="profile-menu-icon">▣</span><span>Мои банки</span><span class="profile-menu-arrow">›</span></button>
         <button class="profile-menu-item" data-profile-action="categories"><span class="profile-menu-icon">♡</span><span>Избранные категории</span><span class="profile-menu-arrow">›</span></button>
@@ -85,7 +85,7 @@
         <button class="profile-menu-item" data-profile-action="help"><span class="profile-menu-icon">?</span><span>Помощь и поддержка</span><span class="profile-menu-arrow">›</span></button>
         <button class="profile-menu-item" data-profile-action="privacy"><span class="profile-menu-icon">◇</span><span>Политика конфиденциальности</span><span class="profile-menu-arrow">›</span></button>
       </div>
-      <div class="profile-version">Кэшбекус <span>beta 1.53</span></div>
+      <div class="profile-version">Кэшбекус <span>beta 1.54</span></div>
     </section>
     <nav class="bottom-nav" aria-label="Основная навигация">
       <button class="nav-item active" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
@@ -104,6 +104,13 @@
       <button class="method-banner method-banner-quick" id="addQuickEntry" type="button"><img src="./assets/images/cashback-quick-button.png" alt="Быстрое добавление списка категорий" /></button>
       <p class="method-choice-footnote">Выбери удобный способ — остальное мы упростили.</p>
     </div>
+    <nav class="bottom-nav method-bottom-nav" aria-label="Основная навигация">
+      <button class="nav-item" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
+      <button class="nav-item" data-page="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Категории</button>
+      <button class="nav-add-button active" id="methodNavAddButton" aria-label="Добавить категорию"><span>+</span></button>
+      <button class="nav-item" data-page="cashback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V9a2 2 0 0 1 2-2Z"/><path d="m9 15 6-6M9 9h.01M15 15h.01"/></svg>Кэшбек</button>
+      <button class="nav-item" data-page="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>История</button>
+    </nav>
   </section>
   <section class="app-page entry-page" id="reviewDialog" hidden>
     <div class="entry-page-inner">
@@ -153,6 +160,6 @@
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./js/app.js?v=beta-1.53"></script>
+  <script type="module" src="./js/app.js?v=beta-1.54"></script>
 </body>
 </html>
