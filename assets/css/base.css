@@ -104,3 +104,34 @@ body.app-ready .loading-screen {
 @media (prefers-reduced-motion: reduce) {
   .loading-screen, .loading-screen__progress span { transition:none; animation:none; }
 }
+
+
+/* Small festive Santa hat resting on the brand wordmark */
+.brand-name { position:relative; display:inline-block; }
+.brand-hat {
+  position:absolute;
+  z-index:2;
+  width:25px;
+  height:24px;
+  left:22px;
+  top:-13px;
+  transform:rotate(22deg);
+  transform-origin:bottom center;
+  background:linear-gradient(180deg,#ff647b 0%,#e32653 66%,#fff 67%,#fff 100%);
+  clip-path:polygon(5% 100%,100% 100%,76% 0);
+  filter:drop-shadow(0 2px 2px rgba(95,25,95,.18));
+  pointer-events:none;
+}
+.brand-hat__pom {
+  position:absolute;
+  width:8px;
+  height:8px;
+  right:1px;
+  top:-2px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,#fff 48%,#e7dff4 100%);
+  box-shadow:0 1px 2px rgba(65,30,95,.18);
+}
+@media (max-width:380px) {
+  .brand-hat { width:22px; height:21px; left:19px; top:-11px; }
+}
