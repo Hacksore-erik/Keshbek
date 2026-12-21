@@ -30,8 +30,12 @@ $("#addByScreenshot").addEventListener("click", () => {
 $("#addManually").addEventListener("click", () => {
   $("#addMethodDialog").close();
   pendingOffers = [];
+  $("#reviewDialog").classList.add("manual-entry");
+  $("#reviewEyebrow").textContent = "РУЧНОЕ ДОБАВЛЕНИЕ";
+  $("#reviewTitle").textContent = "Новое предложение";
+  $("#saveOffersButton").textContent = "Сохранить предложение";
   $("#bankSelect").value = "Другой";
-  $("#recognitionStatus").textContent = "Выберите банк и заполните категорию, процент и при необходимости условие.";
+  $("#recognitionStatus").textContent = "Выберите банк, укажите категорию и процент. Условие можно пропустить.";
   renderReviewRows([]);
   $("#reviewDialog").showModal();
 });
@@ -46,6 +50,10 @@ $("#screenshotInput").addEventListener("change", async event => {
   pendingOffers = [];
   $("#openUploadButton").disabled = true;
   $("#openUploadButton").textContent = "Распознаём…";
+  $("#reviewDialog").classList.remove("manual-entry");
+  $("#reviewEyebrow").textContent = "ПРОВЕРКА РАСПОЗНАВАНИЯ";
+  $("#reviewTitle").textContent = "Проверьте данные";
+  $("#saveOffersButton").textContent = "Сохранить предложения";
   $("#reviewDialog").showModal();
   $("#recognitionStatus").textContent = `Подготовка: ${files.length} изображений…`;
 
