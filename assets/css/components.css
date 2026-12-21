@@ -50,8 +50,12 @@
 .field-label { display:block; margin:16px 0 7px; font-size:12px; font-weight:700; }
 .field,.recognized-row input { width:100%; min-width:0; border:1px solid var(--line); border-radius:12px; padding:10px; color:var(--ink); background:#fff; }
 .recognized-rows { display:grid; gap:9px; margin:14px 0; }
-.recognized-row { display:grid; grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr) 30px; gap:7px; }
-.recognized-row button { border:0; border-radius:10px; background:#fff0f0; color:#b44; }
+.recognized-row { display:grid; grid-template-columns:minmax(0,1fr) 76px 34px; gap:7px; align-items:center; }
+.recognized-row input { height:46px; padding:10px 12px; font-size:14px; }
+.recognized-row .recognized-category { grid-column:1; min-width:0; }
+.recognized-row .recognized-rate { grid-column:2; text-align:center; }
+.recognized-row .recognized-delete { grid-column:3; grid-row:1; width:34px; height:34px; padding:0; border:0; border-radius:10px; background:#fff0f0; color:#b44; font-size:20px; }
+.recognized-row .recognized-condition { grid-column:1 / -1; height:36px; background:#faf9fc; font-size:12px; }
 .full-button { width:100%; margin-top:14px; }
 
 /* Swipeable cashback category rail */
