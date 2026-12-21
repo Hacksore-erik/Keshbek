@@ -17,11 +17,6 @@ function refresh() {
   renderHistory(state.history);
 }
 
-function recordHistory(label) {
-  state.history.unshift({ label, date: new Date().toISOString() });
-  state.history = state.history.slice(0, 30);
-}
-
 $("#openUploadButton").addEventListener("click", () => {
   if (!isRecognizing) $("#screenshotInput").click();
 });
@@ -56,7 +51,7 @@ $("#screenshotInput").addEventListener("change", async event => {
     }
 
     pendingOffers = pendingOffers.filter((item, index, array) =>
-      array.findIndex(other => other.category === item.category && other.rate === item.rate) === index
+      array.findIndex(other => other.category.toLowerCase() === item.category.toLowerCase() && other.rate === item.rate) === index
     );
     $("#bankSelect").value = detectedBanks.size === 1 ? [...detectedBanks][0] : "Другой";
     const message = pendingOffers.length
@@ -82,6 +77,7 @@ $("#saveOffersButton").addEventListener("click", () => {
   const clean = rows.map(row => ({
     category: row.children[0].value.trim(),
     rate: Number(row.children[1].value),
+    condition: row.children[2].value.trim(),
     bank,
     period: "",
     limit: ""
@@ -140,8 +136,6 @@ $("#resetCategoryButton").addEventListener("click", () => { activeCategory = "В
 $("#profileButton").addEventListener("click", () => showToast("Профиль появится в следующей версии."));
 refresh();
 
-
-// Promotional banner carousel: autoplay, dot navigation and touch swipe.
 (() => {
   const carousel = $("#promoCarousel");
   if (!carousel) return;
