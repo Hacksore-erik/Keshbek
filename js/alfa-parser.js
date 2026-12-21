@@ -1,6 +1,5 @@
-const RATE = /(\\d{1,2}(?:[.,]\\d{1,2})?)\\s*%/;
-const CONDITION = /^(на покупки|от\\s+\\d|до\\s+\\d|зарплатным|награда|за игру|только с|alfa only|включая|лекарства|фильмы|топливо)\\b/i;
-const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\\s+/g, " ").trim();
+const RATE = /(\d{1,2}(?:[.,]\d{1,2})?)\s*%/;
+const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\s+/g, " ").trim();
 
 // Alfa's selected-category screen uses two vertical card columns.
 // Each rate is paired only with text in the same column and before the next rate.
@@ -57,7 +56,7 @@ export function parseAlfaOffers(input) {
         if (line.top - previousBottom > 170) break;
         const value = clean(line.text.replace(/^[✓✔☑]+|[✓✔☑]+$/g, ""));
         previousBottom = line.bottom;
-        if (!value || /^(на покупки|от\\s+\\d|до\\s+\\d|зарплатным|награда|за игру|только с|alfa only|включая)\\b/i.test(value)) {
+        if (!value || /^(на покупки|от\s+\d|до\s+\d|зарплатным|награда|за игру|только с|alfa only|включая)\b/i.test(value)) {
           if (value) conditions.push(value);
           continue;
         }
@@ -65,12 +64,12 @@ export function parseAlfaOffers(input) {
         else if (category && value.length <= 100) conditions.push(value);
       }
       if (category) {
-        const condition = conditions.join(" ").replace(/\\s+/g, " ").trim();
+        const condition = conditions.join(" ").replace(/\s+/g, " ").trim();
         offers.push({
           category,
           rate,
           condition,
-          limit: (condition.match(/(?:от|до)\\s*\\d[\\d\\s]*(?:₽|руб)?/i) || [""])[0],
+          limit: (condition.match(/(?:от|до)\s*\d[\d\s]*(?:₽|руб)?/i) || [""])[0],
           period: ""
         });
       }
