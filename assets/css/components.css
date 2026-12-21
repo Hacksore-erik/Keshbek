@@ -813,3 +813,5 @@ body.entry-open .bottom-nav { display:none; }
 .comparison-rate.changed { color:#8951ce; }
 .comparison-rate.removed { color:#a49aaa; }
 .compare-page .full-button,.settings-page .full-button { margin-top:16px; }
+
+.history-archive { display:block; margin-top:6px; color:#8d7ba0; font-size:10px; line-height:1.45; }
