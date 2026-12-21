@@ -126,9 +126,10 @@ export function parseOffers(input) {
   // Use the two-column card parser whenever word coordinates are available.
   // Bank detection is independent: many bank screens do not contain the bank name.
   if (input && typeof input === "object") {
-    if (bank === "Т-Банк") {
-      const tbank = parseTBankOffers(input);
-      if (tbank.length) return { bank, offers: tbank };
+    const tbank = parseTBankOffers(input);
+    const looksLikeTBankScreen = /повышенный\\s+кэшбэк|кэшбэк\\s+в\\s+декабр/i.test(text);
+    if (tbank.length && (bank === "Т-Банк" || (bank === "Другой" && looksLikeTBankScreen && tbank.length >= 3))) {
+      return { bank: "Т-Банк", offers: tbank };
     }
     const alfa = parseAlfaOffers(input);
     if (alfa.length) return { bank, offers: alfa };
