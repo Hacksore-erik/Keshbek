@@ -47,8 +47,7 @@ function isMetaLine(line) {
 function canonicalCategory(candidate) {
   const cleaned = cleanLine(candidate).replace(/^[|:—–-]+|[|:—–-]+$/g, "").trim();
   if (!cleaned || isMetaLine(cleaned) || cleaned.length < 2 || cleaned.length > 55) return "";
-  const known = CATEGORY_MAP.find(([, pattern]) => pattern.test(cleaned));
-  return known ? known[0] : cleaned;
+  return cleaned;
 }
 
 export function detectBank(text) {
