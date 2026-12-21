@@ -257,7 +257,7 @@
 /* Center add action in bottom navigation */
 .bottom-nav {
   display:grid;
-  grid-template-columns:1fr 1fr 48px 1fr;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px minmax(0,1fr) minmax(0,1fr);
   align-items:center;
   gap:4px;
   padding:8px 14px calc(8px + env(safe-area-inset-bottom));
