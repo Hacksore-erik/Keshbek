@@ -3,9 +3,10 @@ export function showToast(message) {
   const toast = $("#toast"); toast.textContent = message; toast.classList.add("visible");
   window.clearTimeout(showToast.timer); showToast.timer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
 }
-export function renderOffers(offers, filter = "Все") {
+export function renderOffers(offers, filter = "Все", category = "Все") {
   const list = $("#offerList");
-  const visible = filter === "Все" ? offers : offers.filter(item => item.bank === filter);
+  const bankVisible = filter === "Все" ? offers : offers.filter(item => item.bank === filter);
+  const visible = category === "Все" ? bankVisible : bankVisible.filter(item => item.category === category);
   $("#activeCount").textContent = offers.length;
   $("#bankCount").textContent = new Set(offers.map(item => item.bank)).size;
   if (!visible.length) { list.innerHTML = '<div class="empty-state">Пока нет предложений. Добавьте скриншот или создайте категорию вручную.</div>'; return; }
@@ -14,6 +15,25 @@ export function renderOffers(offers, filter = "Все") {
     const initials = bankInitials(item.bank);
     return `<article class="offer-card"><div class="bank-mark ${bankClass}" aria-hidden="true"><span>${initials}</span></div><div class="offer-main"><strong>${escapeHtml(item.category)}</strong><span>${escapeHtml(item.bank)} · ${escapeHtml(item.period || "Срок не указан")}</span></div><div class="offer-rate">${Number(item.rate)}%</div></article>`;
   }).join("");
+}
+export function renderCategories(offers, active, onSelect) {
+  const root = $("#selectedCategories");
+  const grouped = [...new Set(offers.map(item => item.category).filter(Boolean))].sort((a,b) => a.localeCompare(b, "ru"));
+  if (!grouped.length) {
+    root.innerHTML = '<div class="empty-state category-empty">Здесь появятся категории, которые вы добавите из банковских предложений.</div>';
+    return;
+  }
+  root.innerHTML = grouped.map(category => {
+    const matches = offers.filter(item => item.category === category);
+    const best = Math.max(...matches.map(item => Number(item.rate) || 0));
+    const selected = category === active;
+    return `<button class="selected-category ${selected ? "active" : ""}" data-category="${escapeHtml(category)}" aria-pressed="${selected}">
+      <span class="category-name">${escapeHtml(category)}</span>
+      <span class="category-meta">${matches.length} ${matches.length === 1 ? "предложение" : "предложения"}</span>
+      <strong class="category-best">${best}%</strong>
+    </button>`;
+  }).join("");
+  root.querySelectorAll("button").forEach(button => button.addEventListener("click", () => onSelect(button.dataset.category)));
 }
 export function renderFilters(banks, active, onSelect) {
   const root = $("#bankFilters");
