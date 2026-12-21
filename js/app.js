@@ -88,6 +88,8 @@ function updateAccountCard() {
   const subtitle = $("#profileAccountSubtitle");
   const avatar = $("#editProfileButton .profile-avatar");
   if (!title || !subtitle) return;
+  const logoutButton = $("#logoutAccountButton");
+  if (logoutButton) logoutButton.hidden = choice !== "yandex";
   if (choice === "yandex") {
     title.textContent = "Вход через Яндекс";
     subtitle.textContent = "Авторизация завершена";
@@ -122,6 +124,14 @@ function initOptionalAuth() {
   $("#skipAuthButton").addEventListener("click", () => {
     localStorage.setItem(AUTH_CHOICE_KEY, "guest");
     $("#authWelcome").hidden = true;
+  });
+  $("#logoutAccountButton")?.addEventListener("click", async () => {
+    try { await cloudRequest("/auth/logout", { method: "POST", body: "{}" }); } catch (error) { console.warn("Logout request failed:", error.message); }
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    localStorage.setItem(AUTH_CHOICE_KEY, "guest");
+    cloudSyncReady = false;
+    updateAccountCard();
+    showToast("Вы вышли из аккаунта.");
   });
   updateAccountCard();
   if (!localStorage.getItem(AUTH_CHOICE_KEY) && params.get("auth") !== "failed" && params.get("auth") !== "denied") {
