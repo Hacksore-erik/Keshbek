@@ -20,10 +20,10 @@ let pendingComparison = null;
 function monthKey(date = new Date()) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`; }
 function getReminderDay(bank) {
   const custom = state.reminderSettings?.banks?.[bank];
-  return custom?.enabled && Number(custom.day) >= 1 ? Number(custom.day) : Number(state.reminderSettings?.defaultDay) || 25;
+  return Number(custom?.day) >= 1 ? Number(custom.day) : Number(state.reminderSettings?.defaultDay) || 25;
 }
 function bankNeedsRefresh(bank, date = new Date()) {
-  if (!state.reminderSettings?.enabled) return false;
+  if (!state.reminderSettings?.enabled || state.reminderSettings?.banks?.[bank]?.enabled === false) return false;
   const lastPeriod = state.bankUpdatedPeriods?.[bank];
   const due = date.getDate() >= getReminderDay(bank);
   return due && lastPeriod !== monthKey(date);
@@ -397,7 +397,8 @@ function openReminderSettings() {
   const banks = [...new Set([...BANKS.filter(bank => bank !== "Все" && bank !== "Другой"), ...state.offers.map(item => item.bank)])];
   $("#bankReminderSettings").innerHTML = banks.map(bank => {
     const custom = state.reminderSettings?.banks?.[bank];
-    return `<div class="bank-reminder-setting"><span><strong>${escapeHtml(bank)}</strong><small>Своя дата напоминания</small></span><input aria-label="Дата напоминания для ${escapeAttribute(bank)}" type="number" min="1" max="28" data-bank-reminder="${escapeAttribute(bank)}" placeholder="Общая" value="${custom?.enabled ? Number(custom.day) : ""}"><button type="button" class="bank-reminder-reset" data-reset-bank="${escapeAttribute(bank)}">Общая</button></div>`;
+    const enabled = custom?.enabled !== false;
+    return `<div class="bank-reminder-setting"><span class="bank-reminder-copy"><strong>${escapeHtml(bank)}</strong><small>${enabled ? "Напоминание включено" : "Напоминание отключено"}</small></span><label class="bank-reminder-switch" aria-label="Напоминать для банка ${escapeAttribute(bank)}"><input type="checkbox" data-bank-reminder-enabled="${escapeAttribute(bank)}" ${enabled ? "checked" : ""}><span></span></label><input aria-label="Дата напоминания для ${escapeAttribute(bank)}" type="number" min="1" max="28" data-bank-reminder="${escapeAttribute(bank)}" placeholder="Общая" value="${Number(custom?.day) >= 1 ? Number(custom.day) : ""}"><button type="button" class="bank-reminder-reset" data-reset-bank="${escapeAttribute(bank)}">Общая</button></div>`;
   }).join("");
   $("#bankReminderSettings").querySelectorAll("[data-reset-bank]").forEach(button => button.addEventListener("click", () => {
     const input = $("#bankReminderSettings").querySelector(`[data-bank-reminder="${CSS.escape(button.dataset.resetBank)}"]`);
@@ -411,8 +412,13 @@ $("#saveReminderSettings").addEventListener("click", () => {
   const day = Math.min(28,Math.max(1,Number($("#defaultReminderDay").value)||25));
   const banks = {};
   $("#bankReminderSettings").querySelectorAll("[data-bank-reminder]").forEach(input => {
+    const bank = input.dataset.bankReminder;
+    const enabledInput = $("#bankReminderSettings").querySelector(`[data-bank-reminder-enabled="${CSS.escape(bank)}"]`);
     const value = Number(input.value);
-    if (value >= 1 && value <= 28) banks[input.dataset.bankReminder] = {enabled:true,day:value};
+    const enabled = enabledInput ? enabledInput.checked : true;
+    if (!enabled || (value >= 1 && value <= 28)) {
+      banks[bank] = {enabled, ...(value >= 1 && value <= 28 ? {day:value} : {})};
+    }
   });
   const nextState = {...state, reminderSettings:{enabled:$("#remindersEnabled").checked,defaultDay:day,banks}};
   if (!saveState(nextState)) { showToast("Не удалось сохранить настройки."); return; }
