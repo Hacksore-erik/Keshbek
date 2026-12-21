@@ -760,3 +760,56 @@ body.entry-open .bottom-nav { display:none; }
   .method-choice-page .method-bottom-nav .nav-item { font-size:9px; }
   .method-choice-page .method-bottom-nav .nav-item svg { width:21px; height:21px; }
 }
+
+
+/* beta 1.63 — cashback refresh reminders and review-before-replace */
+.refresh-reminder {
+  margin:10px 0 12px; padding:14px;
+  border:1px solid #eadcfb; border-radius:18px;
+  background:linear-gradient(115deg,#f6efff 0%,#fff2fa 100%);
+  box-shadow:0 6px 18px rgba(111,70,169,.07);
+}
+.refresh-reminder[hidden] { display:none !important; }
+.refresh-reminder__top { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+.refresh-reminder__tag { color:#8952c8; font-size:9px; font-weight:850; letter-spacing:1px; }
+.refresh-reminder__spark { color:#c17be9; font-size:19px; }
+.refresh-reminder > strong { display:block; color:#332044; font-size:16px; letter-spacing:-.3px; }
+.refresh-reminder > p { margin:5px 0 10px; color:#786a89; font-size:11px; line-height:1.4; }
+.refresh-reminder__banks { display:grid; gap:7px; }
+.refresh-bank-button {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  width:100%; min-height:40px; padding:8px 11px;
+  border:1px solid rgba(220,204,241,.9); border-radius:12px;
+  background:rgba(255,255,255,.82); color:#46325f; text-align:left; font:inherit;
+}
+.refresh-bank-button span { font-size:12px; font-weight:750; }
+.refresh-bank-button b { color:#8246c7; font-size:11px; white-space:nowrap; }
+.settings-page,.compare-page { padding:18px 0 110px; }
+.settings-page .page-title-row,.compare-page .page-title-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; }
+.settings-page h1,.compare-page h1 { margin:0; font-size:23px; }
+.settings-card { margin:0 0 15px; padding:14px; border:1px solid #ece4f6; border-radius:17px; background:#fff; box-shadow:0 5px 16px rgba(66,42,99,.04); }
+.settings-toggle,.bank-reminder-setting { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.settings-toggle strong,.bank-reminder-setting strong { display:block; color:#352547; font-size:13px; }
+.settings-toggle small,.bank-reminder-setting small,.settings-field small { display:block; margin-top:4px; color:#91859f; font-size:10px; line-height:1.35; }
+.settings-toggle input { width:20px; height:20px; accent-color:#8b4bd4; }
+.settings-field { display:grid; gap:7px; margin-top:15px; padding-top:14px; border-top:1px solid #f0ebf6; }
+.settings-field label { color:#554565; font-size:12px; font-weight:750; }
+.settings-field input,.bank-reminder-setting input {
+  width:66px; min-height:38px; padding:0 9px; border:1px solid #e5daf2;
+  border-radius:10px; background:#fbf9ff; color:#46345d; font:inherit; font-size:13px; text-align:center;
+}
+.settings-section-title { margin:18px 2px 10px; color:#47345c; font-size:14px; }
+.bank-reminder-setting { padding:10px 0; border-bottom:1px solid #f1edf6; }
+.bank-reminder-setting:last-child { border-bottom:0; }
+.bank-reminder-reset { padding:7px 8px; border:0; border-radius:9px; background:#f3edfb; color:#8050ba; font-size:10px; font-weight:750; }
+.settings-footnote { color:#91859f; font-size:10px; line-height:1.5; }
+.compare-intro { margin:0 0 14px; padding:12px; border-radius:13px; background:#f5efff; color:#6f5a85; font-size:12px; line-height:1.45; }
+.comparison-rows { display:grid; gap:8px; }
+.comparison-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px; border:1px solid #eee8f5; border-radius:13px; background:#fff; }
+.comparison-row strong { display:block; color:#382849; font-size:12px; }
+.comparison-row small { display:block; margin-top:4px; color:#94889f; font-size:10px; }
+.comparison-rate { flex:none; color:#7150a2; font-size:13px; }
+.comparison-rate.new { color:#168b5a; }
+.comparison-rate.changed { color:#8951ce; }
+.comparison-rate.removed { color:#a49aaa; }
+.compare-page .full-button,.settings-page .full-button { margin-top:16px; }
