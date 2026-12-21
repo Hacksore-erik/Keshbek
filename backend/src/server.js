@@ -45,7 +45,7 @@ app.get("/ready", async (_req, res) => {
 // One-time schema setup. Keep this route disabled unless a private setup token is configured.
 app.post("/internal/initialize", async (req, res) => {
   const expected = process.env.BOOTSTRAP_TOKEN;
-  const supplied = req.get("authorization")?.replace(/^Bearer\s+/i, "");
+  const supplied = req.get("x-bootstrap-token");
   if (!expected || !supplied || supplied !== expected) {
     return res.sendStatus(404);
   }
