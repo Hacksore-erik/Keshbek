@@ -1,22 +1,2 @@
 @media (min-width:700px) { .app-shell { padding-left:34px; padding-right:34px; } .offer-list { grid-template-columns:1fr 1fr; } .upload-card { grid-template-columns:48px 1fr auto; align-items:center; } .upload-card .primary-button { grid-column:auto; } }
-@media (max-width:380px) {
-  .app-shell { padding-left:14px; padding-right:14px; }
-  .topbar { height:56px; }
-  .summary-card { gap:14px; padding:14px; }
-  .summary-card strong { font-size:23px; }
-  .summary-card .muted-light { font-size:10px; }
-  .selected-category-grid { gap:7px; }
-  .selected-category { min-height:58px; padding:9px; border-radius:14px; }
-  .category-name { font-size:12px; }
-  .category-best { font-size:18px; }
-  .dialog-inner { padding:16px; }
-  .recognized-row-main { grid-template-columns:minmax(0,1fr) 64px 32px; gap:6px; }
-  .recognized-row input { padding:8px; font-size:13px; }
-}
-@media (max-height:740px) {
-  .review-dialog,.dialog-inner { max-height:84dvh; }
-  .recognized-rows { gap:6px; margin:9px 0; }
-  .recognized-row { padding:7px; gap:5px; }
-  .recognized-row input { height:38px; }
-  .recognized-row .recognized-condition { height:32px; }
-}
+@media (max-width:380px) { .app-shell { padding-left:14px; padding-right:14px; } .topbar { height:56px; } .summary-card { gap:14px; padding:14px; } .summary-card strong { font-size:23px; } .summary-card .muted-light { font-size:10px; } .selected-category-grid { gap:7px; } .selected-category { min-height:58px; padding:9px; border-radius:14px; } .category-name { font-size:12px; } .category-best { font-size:18px; } .recognized-row { grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr) 28px; gap:5px; } .recognized-row input { padding:8px 6px; font-size:11px; } }
