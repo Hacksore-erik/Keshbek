@@ -57,3 +57,13 @@ export async function closeDatabase() {
     sql = undefined;
   }
 }
+
+export async function upsertYandexUser(user) {
+  const client = await getDatabase();
+  await client`UPSERT INTO users (
+    user_id, auth_provider, provider_subject, display_name, email, created_at, updated_at
+  ) VALUES (
+    ${user.userId}, "yandex", ${user.providerSubject}, ${user.displayName},
+    ${user.email}, CurrentUtcTimestamp(), CurrentUtcTimestamp()
+  )`;
+}
