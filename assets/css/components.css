@@ -116,10 +116,10 @@
 
 /* Promo carousel */
 .promo-carousel { position:relative; margin:4px 0 17px; overflow:hidden; border-radius:20px; background:#42118d; box-shadow:0 9px 24px rgba(80,34,150,.15); touch-action:pan-y; }
-.promo-track { position:relative; width:100%; aspect-ratio:377/119; }
-.promo-slide { position:absolute; inset:0; display:block; opacity:0; pointer-events:none; transition:opacity .45s ease; }
+.promo-track { position:relative; width:100%; aspect-ratio:8/3; }
+.promo-slide { position:absolute; inset:0; display:block; opacity:0; pointer-events:none; transition:opacity .45s ease; background:linear-gradient(115deg,#c52de0 0%,#6b16ce 48%,#b52be0 100%); }
 .promo-slide.active { opacity:1; pointer-events:auto; }
-.promo-slide img { display:block; width:100%; height:100%; object-fit:contain; }
+.promo-slide img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
 .promo-dots { position:absolute; left:0; right:0; bottom:8px; display:flex; justify-content:center; gap:6px; pointer-events:auto; }
 .promo-dot { width:7px; height:7px; padding:0; border:0; border-radius:99px; background:rgba(255,255,255,.55); box-shadow:0 1px 5px rgba(0,0,0,.2); transition:width .2s ease,background .2s ease; }
 .promo-dot.active { width:20px; background:#fff; }
