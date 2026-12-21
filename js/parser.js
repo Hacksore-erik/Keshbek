@@ -1,17 +1,19 @@
+import { parseAlfaOffers } from "./alfa-parser.js";
+
 const BANK_PATTERNS = [
   ["Т-Банк", /т-?банк|тинькофф/i],
-  ["Альфа-Банк", /альфа|alfa\s*only/i],
+  ["Альфа-Банк", /альфа|alfa\\s*only/i],
   ["Сбербанк", /сбер|спасибо/i],
-  ["ВТБ", /\bвтб\b/i]
+  ["ВТБ", /\\bвтб\\b/i]
 ];
 
-const META = /^(выбранные категории|на покупки|от\s+\d|до\s+\d|зарплатным( клиентам)?|клиентам|награда( за игру)?|за игру|только с|alfa only|главный|платежи|выгода|история|чаты|открыть|подробнее)$/i;
-const RATE = /(\d{1,2}(?:[.,]\d{1,2})?)\s*%/;
-const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\s+/g, " ").trim();
+const META = /^(выбранные категории|на покупки|от\\s+\\d|до\\s+\\d|зарплатным( клиентам)?|клиентам|награда( за игру)?|за игру|только с|alfa only|главный|платежи|выгода|история|чаты|открыть|подробнее)$/i;
+const RATE = /(\\d{1,2}(?:[.,]\\d{1,2})?)\\s*%/;
+const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\\s+/g, " ").trim();
 
 function isMeta(value) {
   const text = clean(value);
-  return !text || META.test(text) || /^(от|до)\s*\d|^(зарплатным|награда|только с)\b/i.test(text);
+  return !text || META.test(text) || /^(от|до)\\s*\\d|^(зарплатным|награда|только с)\\b/i.test(text);
 }
 
 function detectBank(text) {
@@ -33,7 +35,8 @@ function makeVisualLines(words, imageWidth) {
   }
 
   const lines = [];
-  for (const column of columns) {
+  for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {
+    const column = columns[columnIndex];
     column.sort((a, b) => a.centerY - b.centerY || a.top - b.top);
     const groups = [];
     for (const word of column) {
@@ -46,12 +49,12 @@ function makeVisualLines(words, imageWidth) {
       group.centerY = group.words.reduce((sum, item) => sum + item.centerY, 0) / group.words.length;
     }
     for (const group of groups) {
-      group.words.sort((a, b) => a.top - b.top || a.centerY - b.centerY);
+      group.words.sort((a, b) => a.top - b.top);
       lines.push({
         text: clean(group.words.map(item => item.text).join(" ")),
         top: Math.min(...group.words.map(item => item.top)),
         bottom: Math.max(...group.words.map(item => item.bottom)),
-        column: columns.indexOf(column)
+        column: columnIndex
       });
     }
   }
@@ -69,27 +72,32 @@ function parseByColumns(input) {
       const rate = Number(match[1].replace(",", "."));
       if (!(rate > 0 && rate <= 100)) continue;
 
-      // Pick the first real title below this rate, before the next offer rate.
-      // Smaller vertical gaps avoid attaching conditions from the next card.
       let category = "";
+      let condition = "";
       for (let j = i + 1; j < items.length; j++) {
         const candidate = items[j];
-        const gap = candidate.top - items[i].bottom;
-        if (RATE.test(candidate.text)) break;
-        if (gap > 145) break;
-        if (isMeta(candidate.text)) continue;
-        category = candidate.text.replace(/^[|:—–-]+|[|:—–-]+$/g, "").trim();
-        if (category.length >= 2 && category.length <= 55) break;
-        category = "";
+        const gap = candidate.top - items[j - 1].bottom;
+        if (RATE.test(candidate.text) || gap > 155) break;
+        if (isMeta(candidate.text)) {
+          condition = [condition, candidate.text].filter(Boolean).join(" ");
+          continue;
+        }
+        if (!category && candidate.text.length >= 2 && candidate.text.length <= 55) {
+          category = candidate.text.replace(/^[|:—–-]+|[|:—–-]+$/g, "").trim();
+          continue;
+        }
+        if (category && candidate.text.length <= 100) {
+          condition = [condition, candidate.text].filter(Boolean).join(" ");
+        }
       }
-      if (category) offers.push({ category, rate, period: "", limit: "" });
+      if (category) offers.push({ category, rate, condition, period: "", limit: "" });
     }
   }
   return offers;
 }
 
 function parseTextFallback(text) {
-  const lines = String(text || "").split(/\r?\n+/).map(clean).filter(Boolean);
+  const lines = String(text || "").split(/\\r?\\n+/).map(clean).filter(Boolean);
   const offers = [];
   for (let i = 0; i < lines.length; i++) {
     const match = lines[i].match(RATE);
@@ -98,23 +106,30 @@ function parseTextFallback(text) {
     if (!(rate > 0 && rate <= 100)) continue;
     let category = clean(lines[i].replace(match[0], ""));
     if (isMeta(category)) category = "";
+    let condition = "";
     if (!category) {
-      for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
+      for (let j = i + 1; j < Math.min(lines.length, i + 5); j++) {
         if (RATE.test(lines[j])) break;
-        if (!isMeta(lines[j])) { category = lines[j]; break; }
+        if (!category && !isMeta(lines[j])) category = lines[j];
+        else if (category) condition = [condition, lines[j]].filter(Boolean).join(" ");
       }
     }
-    if (category && category.length <= 55) offers.push({ category, rate, period: "", limit: "" });
+    if (category && category.length <= 55) offers.push({ category, rate, condition, period: "", limit: "" });
   }
   return offers;
 }
 
 export function parseOffers(input) {
   const text = typeof input === "string" ? input : input?.text || "";
+  const bank = detectBank(text);
+  if (bank === "Альфа-Банк" && input && typeof input === "object") {
+    const alfa = parseAlfaOffers(input);
+    if (alfa.length) return { bank, offers: alfa };
+  }
   const spatial = input && typeof input === "object" ? parseByColumns(input) : [];
   const offers = spatial.length ? spatial : parseTextFallback(text);
   const unique = offers.filter((item, index, array) =>
     array.findIndex(other => other.category.toLowerCase() === item.category.toLowerCase() && other.rate === item.rate) === index
   );
-  return { bank: detectBank(text), offers: unique };
+  return { bank, offers: unique };
 }
