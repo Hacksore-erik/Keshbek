@@ -7,8 +7,6 @@ export function renderOffers(offers, filter = "Все", category = "Все") {
   const list = $("#offerList");
   const bankVisible = filter === "Все" ? offers : offers.filter(item => item.bank === filter);
   const visible = category === "Все" ? bankVisible : bankVisible.filter(item => item.category === category);
-  $("#activeCount").textContent = offers.length;
-  $("#bankCount").textContent = new Set(offers.map(item => item.bank)).size;
   if (!visible.length) { list.innerHTML = '<div class="empty-state">Пока нет предложений. Добавьте скриншот или создайте категорию вручную.</div>'; return; }
   list.innerHTML = visible.map(item => {
     const bankClass = bankStyle(item.bank);
