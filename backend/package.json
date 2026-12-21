@@ -1,0 +1,18 @@
+{
+  "name": "cashbackus-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/database.js"
+  },
+  "dependencies": {
+    "@ydbjs/auth": "^6.0.0",
+    "@ydbjs/core": "^6.0.0",
+    "@ydbjs/query": "^6.0.0",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0"
+  }
+}
