@@ -76,7 +76,7 @@ async function initializeCloudAccount() {
 }
 
 
-const API_BASE = "https://bbagobeclastjo861ctv.containers.yandexcloud.net";
+
 const AUTH_CHOICE_KEY = "cashbackus:auth-choice:v1";
 function openYandexLogin() {
   window.location.href = API_BASE + "/auth/yandex/start";
