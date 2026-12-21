@@ -327,3 +327,22 @@
 .add-method-option strong { font-size:13px; }
 .add-method-option small { color:var(--muted); font-size:10px; }
 .add-method-option b { color:#9a83c4; font-size:23px; font-weight:500; }
+
+/* Profile banner image */
+.profile-promo-image {
+  position:relative;
+  overflow:hidden;
+  padding:0;
+  margin:16px 0;
+  border-radius:20px;
+  background:transparent;
+  box-shadow:none;
+  line-height:0;
+}
+.profile-promo-image img {
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  border-radius:inherit;
+}
