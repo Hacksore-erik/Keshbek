@@ -97,11 +97,23 @@ $("#screenshotInput").addEventListener("change", async event => {
 
 $("#addRowButton").addEventListener("click", () => addReviewRow($("#recognizedRows")));
 
-$("#quickEntryToggle").addEventListener("click", () => {
-  const panel = $("#quickEntryPanel");
-  panel.hidden = !panel.hidden;
-  $("#quickEntryToggle span").textContent = panel.hidden ? "＋" : "−";
-  if (!panel.hidden) $("#quickEntryText").focus();
+$("#addQuickEntry").addEventListener("click", () => {
+  $("#addMethodDialog").close();
+  $("#quickBankSelect").value = "Другой";
+  $("#quickEntryText").value = "";
+  $("#quickEntryPage").hidden = false;
+  document.body.classList.add("entry-open");
+  window.scrollTo(0, 0);
+});
+
+$("#closeQuickEntry").addEventListener("click", () => {
+  $("#quickEntryPage").hidden = true;
+  document.body.classList.remove("entry-open");
+});
+
+$("#quickEntryClear").addEventListener("click", () => {
+  $("#quickEntryText").value = "";
+  $("#quickEntryText").focus();
 });
 
 $("#quickEntryApply").addEventListener("click", () => {
@@ -112,45 +124,31 @@ $("#quickEntryApply").addEventListener("click", () => {
   for (const line of lines) {
     const match = line.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*%/);
     if (!match) { invalid.push(line); continue; }
-
     const rate = Number(match[1].replace(",", "."));
     const left = line.slice(0, match.index).replace(/[|;—–,:\s-]+$/g, "").trim();
     const right = line.slice(match.index + match[0].length).replace(/^[|;—–,:\s-]+/g, "").trim();
-    let category = left;
-    let condition = right;
-
-    if (!category) {
-      const parts = right.split(/\s+[—–|;:]\s+/);
-      category = (parts.shift() || "").trim();
-      condition = parts.join(" — ").trim();
-    }
-    if (!category || category.length > 55 || !(rate > 0 && rate <= 100)) {
-      invalid.push(line);
-      continue;
-    }
-    parsed.push({ category, rate, condition });
+    const category = left;
+    const condition = right;
+    if (!category || category.length > 55 || !(rate > 0 && rate <= 100)) { invalid.push(line); continue; }
+    parsed.push({category, rate, condition});
   }
 
   if (!parsed.length) {
-    showToast("Не получилось разобрать список. Укажи процент со знаком %, например: Кафе — 5%.");
+    showToast("Не получилось разобрать список. Пример: Кафе — 5%.");
     return;
   }
 
-  const root = $("#recognizedRows");
-  const existing = [...root.querySelectorAll(".recognized-row")];
-  const empty = existing.length === 1 &&
-    !existing[0].querySelector(".recognized-category").value.trim() &&
-    !existing[0].querySelector(".recognized-rate").value;
-  if (empty) root.innerHTML = "";
-
-  parsed.forEach(item => addReviewRow(root, item));
-  $("#quickEntryText").value = "";
-  $("#quickEntryPanel").hidden = true;
-  $("#quickEntryToggle span").textContent = "＋";
+  pendingOffers = parsed;
+  $("#bankSelect").value = $("#quickBankSelect").value;
+  $("#reviewEyebrow").textContent = "БЫСТРЫЙ ВВОД · ПРОВЕРКА";
+  $("#reviewTitle").textContent = "Проверьте категории";
   $("#recognitionStatus").textContent = invalid.length
-    ? `Добавлено: ${parsed.length}. Не разобрано строк: ${invalid.length}. Исправь их или добавь вручную.`
-    : `Добавлено категорий: ${parsed.length}. Проверь и сохрани.`;
-  showToast(`Добавлено категорий: ${parsed.length}`);
+    ? `Добавлено: ${parsed.length}. Не разобрано строк: ${invalid.length}. Исправьте их перед сохранением.`
+    : `Распознано категорий: ${parsed.length}. Проверьте и сохраните.`;
+  renderReviewRows(parsed);
+  $("#quickEntryPage").hidden = true;
+  $("#reviewDialog").hidden = false;
+  window.scrollTo(0, 0);
 });
 
 $("#closeEntryPage").addEventListener("click", () => {
