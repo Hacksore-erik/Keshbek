@@ -770,8 +770,9 @@ body.entry-open .bottom-nav { display:none; }
   box-shadow:0 6px 18px rgba(111,70,169,.07);
 }
 .refresh-reminder[hidden] { display:none !important; }
-.refresh-reminder__top { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
-.refresh-reminder__tag { color:#8952c8; font-size:9px; font-weight:850; letter-spacing:1px; }
+.refresh-reminder__top { position:relative; display:flex; align-items:center; justify-content:center; min-height:22px; margin-bottom:7px; text-align:center; }
+.refresh-reminder__tag { color:#8952c8; font-size:9px; font-weight:850; letter-spacing:1px; text-align:center; }
+.refresh-reminder__spark { position:absolute; right:0; top:50%; transform:translateY(-50%); }
 .refresh-reminder__spark { color:#c17be9; font-size:19px; }
 .refresh-reminder > strong { display:block; color:#332044; font-size:16px; letter-spacing:-.3px; }
 .refresh-reminder > p { margin:5px 0 10px; color:#786a89; font-size:11px; line-height:1.4; }
@@ -814,15 +815,28 @@ body.entry-open .bottom-nav { display:none; }
 .bank-reminder-setting:last-child { border-bottom:0; }
 .bank-reminder-reset { padding:7px 8px; border:0; border-radius:9px; background:#f3edfb; color:#8050ba; font-size:10px; font-weight:750; }
 .settings-footnote { color:#91859f; font-size:10px; line-height:1.5; }
-.compare-intro { margin:0 0 14px; padding:12px; border-radius:13px; background:#f5efff; color:#6f5a85; font-size:12px; line-height:1.45; }
+.compare-intro { margin:0 0 14px; padding:13px; border-radius:13px; background:#f5efff; color:#6f5a85; font-size:12px; line-height:1.45; }
+.compare-intro > strong { display:block; margin-bottom:9px; color:#47345c; font-size:13px; }
+.compare-intro > small { display:block; margin-top:8px; color:#82738f; font-size:10px; }
+.comparison-legend { display:flex; flex-wrap:wrap; gap:6px; }
+.comparison-legend span { padding:5px 8px; border-radius:8px; font-size:10px; font-weight:800; }
+.comparison-legend .legend-new { color:#147447; background:#e2f7eb; }
+.comparison-legend .legend-changed { color:#7040b0; background:#eee4ff; }
+.comparison-legend .legend-same { color:#5f6570; background:#edf0f3; }
+.comparison-legend .legend-removed { color:#a43d49; background:#ffeaec; }
 .comparison-rows { display:grid; gap:8px; }
 .comparison-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px; border:1px solid #eee8f5; border-radius:13px; background:#fff; }
 .comparison-row strong { display:block; color:#382849; font-size:12px; }
-.comparison-row small { display:block; margin-top:4px; color:#94889f; font-size:10px; }
-.comparison-rate { flex:none; color:#7150a2; font-size:13px; }
-.comparison-rate.new { color:#168b5a; }
-.comparison-rate.changed { color:#8951ce; }
-.comparison-rate.removed { color:#a49aaa; }
+.comparison-row small { display:block; margin-top:4px; color:#746b80; font-size:10px; }
+.comparison-row.new { border-color:#b9e8ca; background:#f0fbf4; }
+.comparison-row.changed { border-color:#d8c5f5; background:#f7f1ff; }
+.comparison-row.same { border-color:#e4e7eb; background:#f8f9fb; }
+.comparison-row.removed { border-color:#f1c4c9; background:#fff3f4; }
+.comparison-rate { flex:none; color:#7150a2; font-size:13px; font-weight:850; }
+.comparison-rate.new { color:#147447; }
+.comparison-rate.changed { color:#7040b0; }
+.comparison-rate.same { color:#626a75; }
+.comparison-rate.removed { color:#b33d4b; }
 .compare-page .full-button,.settings-page .full-button { margin-top:16px; }
 
 .history-archive { display:block; margin-top:6px; color:#8d7ba0; font-size:10px; line-height:1.45; }
