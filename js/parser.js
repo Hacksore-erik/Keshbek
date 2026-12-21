@@ -123,15 +123,18 @@ function parseTextFallback(text) {
 export function parseOffers(input) {
   const text = typeof input === "string" ? input : input?.text || "";
   const bank = detectBank(text);
-  const looksLikeTBankScreen = /повышенный\\s+кэшбэк|добавьте\\s+путешествие|кэшбэк\\s+до\\s+5\\s*%|условия\\s+программ\\s+лояльности/i.test(text);
-  // Use the two-column card parser whenever word coordinates are available.
-  // Bank detection is independent: many bank screens do not contain the bank name.
+  const looksLikeTBankScreen =
+    /повышенный\s+кэшбэк|добавьте\s+путешествие|кэшбэк\s+до\s+5\s*%|условия\s+программ\s+лояльности/i.test(text);
+
   if (input && typeof input === "object") {
     const tbank = parseTBankOffers(input);
-    const looksLikeTBankScreen = /повышенный\s+кэшбэк|кэшбэк\s+в\s+декабр/i.test(text);
     if (tbank.length && (bank === "Т-Банк" || looksLikeTBankScreen || tbank.length >= 3)) {
       return { bank: "Т-Банк", offers: tbank };
     }
+    // Never pass a recognizable T-Bank cashback screen to generic OCR fallback:
+    // it can mistake the promotional 5% banner for a cashback category.
+    if (bank === "Т-Банк" || looksLikeTBankScreen) return { bank: "Т-Банк", offers: [] };
+
     const alfa = parseAlfaOffers(input);
     if (alfa.length) return { bank, offers: alfa };
   }
