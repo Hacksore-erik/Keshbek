@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.5";
-import { loadState, saveState } from "./storage.js?v=beta-1.5";
-import { recognizeImage } from "./ocr.js?v=beta-1.5";
-import { parseOffers } from "./parser.js?v=beta-1.5";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.5";
+import { BANKS } from "./config.js?v=beta-1.6";
+import { loadState, saveState } from "./storage.js?v=beta-1.6";
+import { recognizeImage } from "./ocr.js?v=beta-1.6";
+import { parseOffers } from "./parser.js?v=beta-1.6";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.6";
 
 const state = loadState();
 let activeFilter = "Все";
