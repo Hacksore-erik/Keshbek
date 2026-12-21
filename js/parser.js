@@ -2,7 +2,7 @@ const BANK_PATTERNS = [
   ["Т-Банк", /т-?банк|тинькофф/i],
   ["Альфа-Банк", /альфа|alfa\s*only/i],
   ["Сбербанк", /сбер|спасибо/i],
-  ["ВТБ", /\\bвтб\\b/i]
+  ["ВТБ", /\bвтб\b/i]
 ];
 
 const CATEGORY_MAP = [
@@ -22,26 +22,26 @@ const CATEGORY_MAP = [
 const NON_CATEGORY = [
   /^выбранные категории$/i,
   /^на покупки$/i,
-  /^от\\s+\\d/i,
-  /^до\\s+\\d/i,
+  /^от\s+\d/i,
+  /^до\s+\d/i,
   /^зарплатным( клиентам)?$/i,
   /^клиентам$/i,
   /^награда( за игру)?$/i,
   /^за игру$/i,
-  /^только с\\b/i,
+  /^только с\b/i,
   /^alfa only$/i,
   /^главный$|^платежи$|^выгода$|^история$|^чаты$/i,
   /^открыть$|^подробнее$/i
 ];
 
 function cleanLine(line) {
-  return String(line || "").replace(/[•·]/g, " ").replace(/\\s+/g, " ").trim();
+  return String(line || "").replace(/[•·]/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function isMetaLine(line) {
   return !line || NON_CATEGORY.some(pattern => pattern.test(line)) ||
-    /^(от|до)\\s*\\d/i.test(line) ||
-    /^(зарплатным|награда|только с)\\b/i.test(line);
+    /^(от|до)\s*\d/i.test(line) ||
+    /^(зарплатным|награда|только с)\b/i.test(line);
 }
 
 function canonicalCategory(candidate) {
@@ -62,9 +62,9 @@ export function detectBank(text) {
  * the first plausible category line before the next rate.
  */
 export function parseOffers(text) {
-  const lines = String(text || "").split(/\\r?\\n+/).map(cleanLine).filter(Boolean);
+  const lines = String(text || "").split(/\r?\n+/).map(cleanLine).filter(Boolean);
   const found = [];
-  const ratePattern = /(\\d{1,2}(?:[.,]\\d{1,2})?)\\s*%/;
+  const ratePattern = /(\d{1,2}(?:[.,]\d{1,2})?)\s*%/;
 
   for (let i = 0; i < lines.length; i++) {
     const rateMatch = lines[i].match(ratePattern);
