@@ -206,16 +206,22 @@ app.get("/auth/yandex/callback", async (req, res) => {
       exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
     });
     setCookie(res, COOKIE_NAME, session, SESSION_TTL_SECONDS);
-    res.redirect(302, frontendUrl + "?auth=success");
+    res.redirect(302, frontendUrl + "#session=" + encodeURIComponent(session));
   } catch (error) {
     console.error("Yandex OAuth callback failed:", error.message);
     res.redirect(302, frontendUrl + "?auth=failed");
   }
 });
 
+function getRequestSession(req) {
+  const authorization = req.headers.authorization || "";
+  const bearer = authorization.startsWith("Bearer ") ? authorization.slice(7) : null;
+  return readSignedValue(bearer || getCookie(req, COOKIE_NAME));
+}
+
 app.get("/auth/me", (req, res) => {
   try {
-    const session = readSignedValue(getCookie(req, COOKIE_NAME));
+    const session = getRequestSession(req);
     if (!session?.sub) return res.status(401).json({ authenticated: false });
     res.json({
       authenticated: true,
@@ -234,7 +240,7 @@ app.post("/auth/logout", (_req, res) => {
 
 function requireSession(req, res, next) {
   try {
-    const session = readSignedValue(getCookie(req, COOKIE_NAME));
+    const session = getRequestSession(req);
     if (!session?.sub) return res.status(401).json({ error: "unauthorized" });
     req.userId = session.sub;
     next();
