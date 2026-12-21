@@ -283,6 +283,7 @@ $("#saveOffersButton").addEventListener("click", () => {
     else nextState.offers.push(offer);
   });
   nextState.history.unshift({ label: `Обновлены предложения: ${bank} · ${clean.length}`, date: now });
+  nextState.bankUpdatedPeriods = {...(nextState.bankUpdatedPeriods || {}), [bank]: monthKey()};
   nextState.history = nextState.history.slice(0, 30);
 
   if (!saveState(nextState)) {
@@ -292,6 +293,7 @@ $("#saveOffersButton").addEventListener("click", () => {
 
   state.offers = nextState.offers;
   state.history = nextState.history;
+  state.bankUpdatedPeriods = nextState.bankUpdatedPeriods;
   $("#reviewDialog").hidden = true; document.body.classList.remove("entry-open");
   activeFilter = "Все";
   activeCategory = "Все";
