@@ -266,9 +266,19 @@ app.put("/api/state", requireSession, async (req, res) => {
       return res.status(400).json({ error: "invalid_state" });
     }
     await saveUserState(req.userId, state);
-    res.json({ ok: true, saved: true });
+    const persisted = await getUserState(req.userId);
+    if (!persisted || JSON.stringify(persisted) !== JSON.stringify(state)) {
+      console.error("User state verification failed:", req.userId);
+      return res.status(500).json({ error: "state_verification_failed" });
+    }
+    res.json({ ok: true, saved: true, verified: true });
   } catch (error) {
-    console.error("User state save failed:", error.message);
+    console.error("User state save failed:", {
+      userId: req.userId,
+      message: error.message,
+      code: error.code,
+      stack: error.stack
+    });
     res.status(500).json({ error: "state_save_failed" });
   }
 });
