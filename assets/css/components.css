@@ -53,3 +53,56 @@
 .full-button { width:100%; margin-top:14px; }
 .toast { position:fixed; z-index:10; left:50%; bottom:95px; transform:translate(-50%,12px); opacity:0; pointer-events:none; padding:12px 17px; border-radius:13px; color:#fff; background:#29243a; font-size:12px; transition:.2s; }
 .toast.visible { opacity:1; transform:translate(-50%,0); }
+
+/* Selected cashback categories: two compact tiles per row on phones. */
+.selected-category-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin:0 0 24px;
+}
+.selected-category {
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:5px 8px;
+  min-width:0;
+  min-height:72px;
+  padding:12px;
+  text-align:left;
+  border:1px solid #eee8fa;
+  border-radius:17px;
+  color:var(--ink);
+  background:linear-gradient(145deg,#fff,#f7f3ff);
+  box-shadow:0 4px 14px rgba(50,35,80,.045);
+}
+.selected-category.active {
+  border-color:var(--purple);
+  background:linear-gradient(145deg,#f3eaff,#ebe2ff);
+  box-shadow:0 0 0 1px rgba(118,84,216,.12);
+}
+.category-name {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:13px;
+  font-weight:750;
+}
+.category-meta {
+  color:var(--muted);
+  font-size:10px;
+}
+.category-best {
+  grid-column:2;
+  grid-row:1 / span 2;
+  color:var(--purple);
+  font-size:20px;
+  letter-spacing:-.7px;
+}
+.category-empty { grid-column:1/-1; }
+.categories-heading { margin-top:26px; }
+@media (min-width:700px) {
+  .selected-category-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
