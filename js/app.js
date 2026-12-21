@@ -5,6 +5,10 @@ import { parseOffers } from "./parser.js?v=beta-1.16";
 import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.29";
 
 const state = loadState();
+
+// Prevent Safari from restoring a mid-page scroll position on app launch.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.addEventListener("load", () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }), { once: true });
 let activeFilter = "Все";
 let activeCategory = "Все";
 let pendingOffers = [];
