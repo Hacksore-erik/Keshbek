@@ -38,6 +38,8 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile
           push: true
+          provenance: false
+          outputs: type=image,push=true,oci-mediatypes=false
           tags: |
             cr.yandex/${{ secrets.YC_REGISTRY_ID }}/cashbackus-api:latest
             cr.yandex/${{ secrets.YC_REGISTRY_ID }}/cashbackus-api:${{ github.sha }}
