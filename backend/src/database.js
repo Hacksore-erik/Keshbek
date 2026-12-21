@@ -1,0 +1,55 @@
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { Driver } from "@ydbjs/core";
+import { query } from "@ydbjs/query";
+import { MetadataCredentialsProvider } from "@ydbjs/auth/metadata";
+
+let driver;
+let sql;
+
+export async function getDatabase() {
+  if (sql) return sql;
+
+  const connectionString = process.env.YDB_CONNECTION_STRING;
+  if (!connectionString) {
+    throw new Error("YDB_CONNECTION_STRING is not configured");
+  }
+
+  driver = new Driver(connectionString, {
+    credentialsProvider: new MetadataCredentialsProvider(),
+  });
+
+  await driver.ready();
+  sql = query(driver);
+  return sql;
+}
+
+export async function initializeSchema() {
+  const client = await getDatabase();
+  const migrationPath = fileURLToPath(new URL("../migrations/001_initial.sql", import.meta.url));
+  const migration = await readFile(migrationPath, "utf8");
+
+  // YDB executes DDL statements individually; split only on statement terminators.
+  const statements = migration
+    .split(";")
+    .map((statement) => statement.trim())
+    .filter(Boolean);
+
+  for (const statement of statements) {
+    await client(statement);
+  }
+}
+
+export async function checkDatabase() {
+  const client = await getDatabase();
+  const result = await client`SELECT 1 AS ok`;
+  return result?.[0]?.[0]?.ok === 1 || result?.[0]?.[0]?.ok === 1n;
+}
+
+export async function closeDatabase() {
+  if (driver) {
+    await driver.close();
+    driver = undefined;
+    sql = undefined;
+  }
+}
