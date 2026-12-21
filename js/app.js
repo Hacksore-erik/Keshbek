@@ -316,13 +316,18 @@ $("#clearHistoryButton").addEventListener("click", () => {
 $("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; activeCategory = "Все"; refresh(); });
 $("#resetCategoryButton").addEventListener("click", () => { activeCategory = "Все"; refresh(); });
 function setPage(page) {
-  $("#addMethodDialog").hidden = true;
+  // A navigation change must close every secondary screen before showing the target.
+  ["addMethodDialog","reviewDialog","quickEntryPage","reminderSettingsPage","comparePage"].forEach(id => {
+    const screen = document.getElementById(id);
+    if (screen) screen.hidden = true;
+  });
   document.body.classList.remove("entry-open");
   const home = page === "home" || page === "offers" || page === "cashback";
   $("main").hidden = !home;
   $("#historyPage").hidden = page !== "history";
   $("#profilePage").hidden = page !== "profile";
   document.querySelectorAll(".nav-item[data-page]").forEach(item => item.classList.toggle("active", item.dataset.page === page));
+  if (home) window.scrollTo({top:0,behavior:"instant"});
   if (page === "offers") $("#selectedCategories").scrollIntoView({ behavior: "smooth", block: "start" });
   if (page === "cashback") $("#offerList").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -331,6 +336,10 @@ $("#profileButton").addEventListener("click", () => setPage("profile"));
 document.querySelectorAll("[data-profile-action]").forEach(item => item.addEventListener("click", () => {
   if (item.dataset.profileAction === "settings" || item.dataset.profileAction === "notifications") {
     openReminderSettings();
+    return;
+  }
+  if (item.dataset.profileAction === "bank-settings") {
+    showToast("Настройка банков — уточним доступные параметры.");
     return;
   }
   const labels = {banks:"Мои банки",categories:"Избранные категории",help:"Помощь и поддержка",privacy:"Политика конфиденциальности"};
