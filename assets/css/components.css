@@ -674,3 +674,53 @@ body.entry-open .bottom-nav { display:none; }
   box-shadow:0 5px 13px rgba(153,76,210,.2);
 }
 #saveOffersButton.primary-button:disabled { opacity:.55; box-shadow:none; }
+
+
+/* beta 1.49 — one-line welcome and consistent navigation iconography */
+.welcome-row { min-width:0; }
+.welcome-row > div { min-width:0; width:100%; }
+.welcome-row h1 {
+  white-space:nowrap;
+  font-size:clamp(18px,5.8vw,27px);
+  line-height:1.12;
+  letter-spacing:-1.05px;
+}
+.bottom-nav {
+  align-items:end;
+  justify-content:space-between;
+  gap:4px;
+  padding-left:clamp(10px,4vw,20px);
+  padding-right:clamp(10px,4vw,20px);
+}
+.bottom-nav .nav-item {
+  flex:1 1 0;
+  min-width:0;
+  min-height:43px;
+  align-content:center;
+  gap:4px;
+  font-size:10px;
+  font-weight:650;
+  letter-spacing:-.15px;
+  -webkit-tap-highlight-color:transparent;
+}
+.bottom-nav .nav-item svg {
+  display:block;
+  width:23px;
+  height:23px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .18s ease,stroke-width .18s ease;
+}
+.bottom-nav .nav-item:first-child svg path { fill:currentColor; stroke:currentColor; }
+.bottom-nav .nav-item.active { color:#7543cf; }
+.bottom-nav .nav-item.active svg { transform:translateY(-1px); stroke-width:2.2; }
+.bottom-nav .nav-add-button { flex:0 0 50px; }
+@media (max-width:360px) {
+  .welcome-row h1 { font-size:clamp(17px,5.4vw,20px); letter-spacing:-.9px; }
+  .bottom-nav { padding-left:8px; padding-right:8px; gap:2px; }
+  .bottom-nav .nav-item { font-size:9px; }
+  .bottom-nav .nav-item svg { width:21px; height:21px; }
+}
