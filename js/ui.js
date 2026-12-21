@@ -13,7 +13,8 @@ export function renderOffers(offers, filter = "Все", category = "Все") {
   list.innerHTML = visible.map(item => {
     const bankClass = bankStyle(item.bank);
     const initials = bankInitials(item.bank);
-    return `<article class="offer-card"><div class="bank-mark ${bankClass}" aria-hidden="true"><span>${initials}</span></div><div class="offer-main"><strong>${escapeHtml(item.category)}</strong><span>${escapeHtml(item.bank)} · ${escapeHtml(item.period || "Срок не указан")}</span></div><div class="offer-rate">${Number(item.rate)}%</div></article>`;
+    const detail = item.condition || item.period || "Срок не указан";
+    return `<article class="offer-card"><div class="bank-mark ${bankClass}" aria-hidden="true"><span>${initials}</span></div><div class="offer-main"><strong>${escapeHtml(item.category)}</strong><span>${escapeHtml(item.bank)} · ${escapeHtml(detail)}</span></div><div class="offer-rate">${Number(item.rate)}%</div></article>`;
   }).join("");
 }
 export function renderCategories(offers, active, onSelect) {
@@ -25,7 +26,6 @@ export function renderCategories(offers, active, onSelect) {
       return { category, matches, best };
     })
     .sort((a, b) => b.best - a.best || a.category.localeCompare(b.category, "ru"));
-
   if (!grouped.length) {
     root.innerHTML = '<div class="empty-state category-empty">Здесь появятся категории, которые вы добавите из банковских предложений.</div>';
     return;
@@ -68,16 +68,18 @@ export function renderHistory(history) {
 export function renderReviewRows(offers) {
   const root = $("#recognizedRows");
   root.innerHTML = "";
-  (offers.length ? offers : [{category:"",rate:"",period:"",limit:""}]).forEach(item => addReviewRow(root, item));
+  (offers.length ? offers : [{category:"",rate:"",condition:""}]).forEach(item => addReviewRow(root, item));
 }
-export function addReviewRow(root, item = {category:"",rate:""}) {
+export function addReviewRow(root, item = {category:"",rate:"",condition:""}) {
   const row = document.createElement("div"); row.className = "recognized-row";
-  row.innerHTML = '<input aria-label="Категория" placeholder="Категория"><input aria-label="Процент" type="number" min="0" max="100" step="0.1" placeholder="%"><button type="button" aria-label="Удалить">×</button>';
-  row.children[0].value = item.category || ""; row.children[1].value = item.rate ?? "";
-  row.children[2].addEventListener("click", () => row.remove()); root.append(row);
+  row.innerHTML = '<input aria-label="Категория" placeholder="Категория"><input aria-label="Процент" type="number" min="0" max="100" step="0.1" placeholder="%"><input aria-label="Условие" placeholder="Условие (необязательно)"><button type="button" aria-label="Удалить">×</button>';
+  row.children[0].value = item.category || "";
+  row.children[1].value = item.rate ?? "";
+  row.children[2].value = item.condition || "";
+  row.children[3].addEventListener("click", () => row.remove());
+  root.append(row);
 }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
-
 function bankStyle(bank) {
   const value = String(bank || "").toLowerCase();
   if (value.includes("альфа")) return "bank-mark--alfa";
