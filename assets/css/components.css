@@ -276,10 +276,12 @@
   color:#fff;
   background:linear-gradient(145deg,#a16be8,#7043ce);
   box-shadow:0 7px 20px rgba(112,67,206,.3);
-  font-size:29px;
+  padding:0;
+  font-size:0;
   font-weight:400;
   line-height:1;
 }
+.nav-add-button span { display:block; font-size:29px; line-height:1; transform:translateY(-1px); }
 .nav-add-button:active { transform:scale(.94); }
 .add-method-dialog {
   width:min(90vw,390px);
