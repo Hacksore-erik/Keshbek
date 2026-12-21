@@ -784,7 +784,18 @@ body.entry-open .bottom-nav { display:none; }
 }
 .refresh-bank-button span { font-size:12px; font-weight:750; }
 .refresh-bank-button b { color:#8246c7; font-size:11px; white-space:nowrap; }
-.settings-page,.compare-page { padding:18px 0 110px; }
+/* Settings/comparison are full-screen pages outside .app-shell: anchor them to the viewport. */
+.settings-page,.compare-page {
+  position:fixed; z-index:30; inset:0 auto 0 50%;
+  transform:translateX(-50%); width:min(100%,760px); height:100vh; height:100dvh;
+  overflow-y:auto; overscroll-behavior:contain;
+  padding:calc(18px + env(safe-area-inset-top)) 18px calc(110px + env(safe-area-inset-bottom));
+  background:linear-gradient(155deg,#fff 0%,#fbf8ff 55%,#f7f0ff 100%);
+}
+.settings-page[hidden],.compare-page[hidden] { display:none !important; }
+@supports (padding: max(0px)) {
+  .settings-page,.compare-page { padding-left:max(18px,calc((100vw - 724px)/2)); padding-right:max(18px,calc((100vw - 724px)/2)); }
+}
 .settings-page .page-title-row,.compare-page .page-title-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; }
 .settings-page h1,.compare-page h1 { margin:0; font-size:23px; }
 .settings-card { margin:0 0 15px; padding:14px; border:1px solid #ece4f6; border-radius:17px; background:#fff; box-shadow:0 5px 16px rgba(66,42,99,.04); }
