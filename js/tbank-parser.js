@@ -29,14 +29,22 @@ function makeLines(words) {
     line.centerY = line.words.reduce((sum, item) => sum + item.centerY, 0) / line.words.length;
   }
 
-  return lines.map(line => clean(line.words.sort((a,b) => a.x-b.x).map(word => word.text).join(" ")));
+  return lines.map(line => ({
+    text: clean(line.words.sort((a,b) => a.x-b.x).map(word => word.text).join(" ")),
+    top: Math.min(...line.words.map(word => word.centerY)),
+    bottom: Math.max(...line.words.map(word => word.centerY))
+  }));
 }
 
 export function parseTBankOffers(input) {
   const lines = makeLines(input?.words || []);
   const offers = [];
 
-  for (const line of lines) {
+  const maxOfferY = (Number(input?.height) || 0) * 0.53;
+  for (const item of lines) {
+    const line = item.text;
+    // Promotional cards and footer links are below the cashback list on this T-Bank screen.
+    if (maxOfferY && item.top > maxOfferY) continue;
     if (IGNORED.test(line)) continue;
     const match = line.match(RATE);
     if (!match) continue;
