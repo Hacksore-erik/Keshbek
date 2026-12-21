@@ -18,7 +18,16 @@ function isMeta(value) {
 }
 
 function detectBank(text) {
-  return BANK_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] || "Другой";
+  const matched = BANK_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0];
+  if (matched) return matched;
+
+  // Alfa's selected-categories screen may contain no bank name or logo text.
+  // Its distinctive section labels are still captured by OCR.
+  const alfaSelectedCategories =
+    /выбранные категории/i.test(text) &&
+    /подробнее о категориях/i.test(text) &&
+    /действует для карт/i.test(text);
+  return alfaSelectedCategories ? "Альфа-Банк" : "Другой";
 }
 
 function makeVisualLines(words, imageWidth) {
