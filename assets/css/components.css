@@ -425,3 +425,25 @@ body.entry-open .bottom-nav { display:none; }
  .entry-page-top h1 { font-size:23px; }
  .entry-page .recognized-row { grid-template-columns:29px minmax(0,1fr) 60px 27px; gap:4px; padding:6px; }
 }
+
+
+/* Standalone quick-entry page */
+.quick-entry-page .quick-entry-examples {
+  display:grid; gap:7px; margin:0 0 14px; padding:13px 14px;
+  border:1px solid #e8def8; border-radius:15px; background:#f6f1ff;
+  color:#625779; font-size:12px; line-height:1.45;
+}
+.quick-entry-page .quick-entry-examples strong { color:#49366c; font-size:13px; }
+.quick-entry-textarea {
+  width:100%; min-height:190px; resize:vertical; padding:14px;
+  border:1px solid #dcd0f2; border-radius:16px; background:#fff;
+  color:var(--ink); font:inherit; font-size:14px; line-height:1.65;
+  box-shadow:0 4px 14px rgba(70,42,110,.04);
+}
+.quick-entry-textarea:focus { outline:2px solid rgba(113,65,205,.2); border-color:#a98be5; }
+.quick-entry-format { margin:9px 0 14px; color:var(--muted); font-size:11px; line-height:1.45; }
+.quick-entry-format strong { color:#6840b2; }
+.quick-entry-page .quick-entry-submit { position:static; margin-top:auto; }
+.quick-entry-clear { width:100%; justify-content:center; text-align:center; margin-top:9px; background:#f1edf7; color:#746b83; }
+.quick-entry-page .field-label { display:block; margin:0 0 7px; font-size:13px; font-weight:800; }
+.quick-entry-page .field { margin-bottom:18px; }
