@@ -127,3 +127,69 @@
 .upload-copy { align-self:center; min-width:0; }
 .upload-copy .upload-message { margin:0; color:#625d70; font-size:13px; font-weight:450; line-height:1.45; letter-spacing:-.12px; }
 .upload-card { align-items:center; }
+
+
+/* Cashback offers — compact two-column layout */
+.offer-list {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.offer-card {
+  min-width:0;
+  min-height:104px;
+  display:grid;
+  grid-template-columns:32px minmax(0,1fr);
+  grid-template-rows:32px auto;
+  align-content:start;
+  align-items:center;
+  gap:8px 6px;
+  padding:11px 10px;
+  border:1px solid rgba(118,84,216,.08);
+  border-radius:16px;
+  background:var(--surface);
+  box-shadow:0 4px 14px rgba(40,25,70,.045);
+}
+.offer-card .bank-mark {
+  grid-column:1;
+  grid-row:1;
+  width:32px;
+  height:32px;
+  flex-basis:32px;
+  border-radius:11px;
+  font-size:14px;
+}
+.offer-card .offer-rate {
+  grid-column:2;
+  grid-row:1;
+  justify-self:end;
+  font-size:19px;
+  line-height:1;
+}
+.offer-card .offer-main {
+  grid-column:1 / -1;
+  grid-row:2;
+  width:100%;
+  min-width:0;
+}
+.offer-card .offer-main strong {
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  font-size:13px;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.offer-card .offer-main span {
+  overflow:hidden;
+  margin-top:4px;
+  font-size:10px;
+  line-height:1.25;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+@media (min-width:700px) {
+  .offer-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .offer-card { min-height:112px; padding:13px; }
+}
