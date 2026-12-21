@@ -71,13 +71,12 @@ export function renderReviewRows(offers) {
   (offers.length ? offers : [{category:"",rate:"",condition:""}]).forEach(item => addReviewRow(root, item));
 }
 export function addReviewRow(root, item = {category:"",rate:"",condition:""}) {
-  const row = document.createElement("article");
-  row.className = "recognized-row";
-  row.innerHTML = '<div class="recognized-row-main"><input aria-label="Категория" placeholder="Категория"><input aria-label="Процент" type="number" min="0" max="100" step="0.1" placeholder="%"><button type="button" class="recognized-delete" aria-label="Удалить категорию">×</button></div><input class="recognized-condition" aria-label="Условие" placeholder="Условие или ограничение — необязательно">';
-  row.querySelector('[aria-label="Категория"]').value = item.category || "";
-  row.querySelector('[aria-label="Процент"]').value = item.rate ?? "";
-  row.querySelector('[aria-label="Условие"]').value = item.condition || "";
-  row.querySelector(".recognized-delete").addEventListener("click", () => row.remove());
+  const row = document.createElement("div"); row.className = "recognized-row";
+  row.innerHTML = '<input aria-label="Категория" placeholder="Категория"><input aria-label="Процент" type="number" min="0" max="100" step="0.1" placeholder="%"><input aria-label="Условие" placeholder="Условие (необязательно)"><button type="button" aria-label="Удалить">×</button>';
+  row.children[0].value = item.category || "";
+  row.children[1].value = item.rate ?? "";
+  row.children[2].value = item.condition || "";
+  row.children[3].addEventListener("click", () => row.remove());
   root.append(row);
 }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
