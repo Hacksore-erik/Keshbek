@@ -1,17 +1,17 @@
 const BANK_PATTERNS = [
   ["Т-Банк", /т-?банк|тинькофф/i],
-  ["Альфа-Банк", /альфа|alfa\\s*only/i],
+  ["Альфа-Банк", /альфа|alfa\s*only/i],
   ["Сбербанк", /сбер|спасибо/i],
-  ["ВТБ", /\\bвтб\\b/i]
+  ["ВТБ", /\bвтб\b/i]
 ];
 
-const META = /^(выбранные категории|на покупки|от\\s+\\d|до\\s+\\d|зарплатным( клиентам)?|клиентам|награда( за игру)?|за игру|только с|alfa only|главный|платежи|выгода|история|чаты|открыть|подробнее)$/i;
-const RATE = /(\\d{1,2}(?:[.,]\\d{1,2})?)\\s*%/;
-const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\\s+/g, " ").trim();
+const META = /^(выбранные категории|на покупки|от\s+\d|до\s+\d|зарплатным( клиентам)?|клиентам|награда( за игру)?|за игру|только с|alfa only|главный|платежи|выгода|история|чаты|открыть|подробнее)$/i;
+const RATE = /(\d{1,2}(?:[.,]\d{1,2})?)\s*%/;
+const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\s+/g, " ").trim();
 
 function isMeta(value) {
   const text = clean(value);
-  return !text || META.test(text) || /^(от|до)\\s*\\d|^(зарплатным|награда|только с)\\b/i.test(text);
+  return !text || META.test(text) || /^(от|до)\s*\d|^(зарплатным|награда|только с)\b/i.test(text);
 }
 
 function detectBank(text) {
@@ -89,7 +89,7 @@ function parseByColumns(input) {
 }
 
 function parseTextFallback(text) {
-  const lines = String(text || "").split(/\\r?\\n+/).map(clean).filter(Boolean);
+  const lines = String(text || "").split(/\r?\n+/).map(clean).filter(Boolean);
   const offers = [];
   for (let i = 0; i < lines.length; i++) {
     const match = lines[i].match(RATE);
