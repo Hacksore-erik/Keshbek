@@ -67,8 +67,8 @@ $("#addManually").addEventListener("click", () => {
   pendingOffers = [];
   $("#reviewDialog").classList.add("manual-entry");
   $("#reviewEyebrow").textContent = "РУЧНОЕ ДОБАВЛЕНИЕ";
-  $("#reviewTitle").textContent = "Добавить кэшбэк";
-  $("#saveOffersButton").textContent = "Сохранить предложение";
+  $("#reviewTitle").textContent = "Ручной ввод";
+  $("#saveOffersButton").textContent = "Сохранить";
   $("#bankSelect").value = "Другой"; $("#otherBankName").value = ""; syncBankPicker("bankSelect");
   $("#recognitionStatus").textContent = "Выберите банк, укажите категорию и процент. Условие можно пропустить.";
   renderReviewRows([]);
@@ -143,7 +143,9 @@ $("#addQuickEntry").addEventListener("click", () => {
 
 $("#closeQuickEntry").addEventListener("click", () => {
   $("#quickEntryPage").hidden = true;
-  document.body.classList.remove("entry-open");
+  $("#addMethodDialog").hidden = false;
+  document.body.classList.add("entry-open");
+  window.scrollTo(0, 0);
 });
 
 $("#quickEntryClear").addEventListener("click", () => {
@@ -190,7 +192,9 @@ $("#quickEntryApply").addEventListener("click", () => {
 
 $("#closeEntryPage").addEventListener("click", () => {
   $("#reviewDialog").hidden = true;
-  document.body.classList.remove("entry-open");
+  $("#addMethodDialog").hidden = false;
+  document.body.classList.add("entry-open");
+  window.scrollTo(0, 0);
 });
 
 $("#saveOffersButton").addEventListener("click", () => {
