@@ -87,7 +87,9 @@ export function addReviewRow(root, item = {category:"",rate:"",condition:""}) {
   row.querySelector(".recognized-condition").value = item.condition || "";
   row.querySelector(".recognized-category").addEventListener("input", event => {
     row.querySelector(".recognized-icon").textContent = categoryIcon(event.target.value);
+    updateReviewCount();
   });
+  row.querySelector(".recognized-rate").addEventListener("input", updateReviewCount);
   row.querySelector(".recognized-delete").addEventListener("click", () => {
     row.remove();
     updateReviewCount();
