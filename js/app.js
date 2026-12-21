@@ -21,7 +21,6 @@ function openAddMethod() { $("#addMethodDialog").showModal(); }
 $("#navAddButton").addEventListener("click", openAddMethod);
 $("#closeAddMethod").addEventListener("click", () => $("#addMethodDialog").close());
 $("#addByScreenshot").addEventListener("click", () => {
-  $("#addMethodDialog").close();
   if (!isRecognizing) $("#screenshotInput").click();
 });
 $("#addManually").addEventListener("click", () => {
@@ -38,6 +37,7 @@ $("#screenshotInput").addEventListener("change", async event => {
   const files = [...(event.target.files || [])];
   if (!files.length || isRecognizing) return;
 
+  $("#addMethodDialog").close();
   isRecognizing = true;
   pendingOffers = [];
   $("#openUploadButton").disabled = true;
