@@ -429,6 +429,7 @@ $("#saveOffersButton").addEventListener("click", () => {
   state.offers = nextState.offers;
   state.history = nextState.history;
   state.bankUpdatedPeriods = nextState.bankUpdatedPeriods;
+  queueCloudSync();
   $("#reviewDialog").hidden = true; document.body.classList.remove("entry-open");
   activeFilter = "Все";
   activeCategory = "Все";
@@ -443,6 +444,7 @@ $("#clearHistoryButton").addEventListener("click", () => {
     return;
   }
   state.history = [];
+  queueCloudSync();
   renderHistory(state.history);
   showToast("История очищена.");
 });
