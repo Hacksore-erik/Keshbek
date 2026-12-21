@@ -102,7 +102,7 @@ function updateReviewCount() {
   const valid = rows.filter(row => row.querySelector(".recognized-category").value.trim() &&
     Number(row.querySelector(".recognized-rate").value) > 0);
   const counter = $("#recognizedCount");
-  if (counter) counter.textContent = `Совпадение: ${valid.length} из ${rows.length}`;
+  if (counter) counter.textContent = `Заполнено: ${valid.length} из ${rows.length}`;
 }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
 function bankStyle(bank) {
