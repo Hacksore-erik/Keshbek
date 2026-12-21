@@ -840,3 +840,48 @@ body.entry-open .bottom-nav { display:none; }
 .compare-page .full-button,.settings-page .full-button { margin-top:16px; }
 
 .history-archive { display:block; margin-top:6px; color:#8d7ba0; font-size:10px; line-height:1.45; }
+
+
+/* beta 1.68 — centered reminder title and per-bank reminder switches */
+.settings-page .page-title-row {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  min-height:38px;
+}
+.settings-page .page-title-row h1 {
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:calc(100% - 112px);
+  text-align:center;
+  pointer-events:none;
+}
+.settings-page .page-title-row > span { margin-left:auto; }
+.bank-reminder-setting { gap:9px; }
+.bank-reminder-copy { flex:1 1 auto; min-width:0; }
+.bank-reminder-switch { position:relative; flex:0 0 38px; width:38px; height:23px; }
+.bank-reminder-switch input {
+  position:absolute; width:1px; height:1px; opacity:0;
+}
+.bank-reminder-switch span {
+  position:absolute; inset:0; border-radius:999px;
+  background:#ded9e6; transition:background .18s ease;
+}
+.bank-reminder-switch span:after {
+  content:""; position:absolute; top:3px; left:3px;
+  width:17px; height:17px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 3px rgba(40,25,60,.2);
+  transition:transform .18s ease;
+}
+.bank-reminder-switch input:checked + span { background:#8b4bd4; }
+.bank-reminder-switch input:checked + span:after { transform:translateX(15px); }
+.bank-reminder-switch input:focus-visible + span { outline:2px solid #b78be8; outline-offset:3px; }
+.bank-reminder-setting input[data-bank-reminder] { flex:0 0 66px; }
+@media (max-width:380px) {
+  .bank-reminder-setting { gap:6px; }
+  .bank-reminder-setting input[data-bank-reminder] { flex-basis:58px; width:58px; }
+  .bank-reminder-reset { padding:7px 6px; }
+}
