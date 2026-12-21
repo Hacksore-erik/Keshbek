@@ -885,3 +885,25 @@ body.entry-open .bottom-nav { display:none; }
   .bank-reminder-setting input[data-bank-reminder] { flex-basis:58px; width:58px; }
   .bank-reminder-reset { padding:7px 6px; }
 }
+
+/* Optional account welcome — beta 1.70 */
+.auth-welcome { position:fixed; z-index:30; inset:0; display:flex; justify-content:center; overflow-y:auto; padding:calc(22px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom)); background:radial-gradient(circle at 85% 12%,#eee5ff 0,transparent 31%),linear-gradient(155deg,#fbf9ff 0%,#f2edff 100%); }
+.auth-welcome[hidden] { display:none; }
+.auth-welcome__content { width:min(100%,440px); min-height:100%; display:flex; flex-direction:column; }
+.auth-welcome__brand { display:flex; align-items:center; gap:9px; color:#38215f; font-size:19px; font-weight:850; letter-spacing:-.6px; }
+.auth-welcome__brand img { width:38px; height:38px; object-fit:contain; border-radius:12px; }
+.auth-welcome__brand small { margin-left:auto; color:#9588aa; font-size:10px; font-weight:700; letter-spacing:0; }
+.auth-welcome__hero { position:relative; margin:clamp(35px,8vh,72px) 0 24px; }
+.auth-welcome__hero h1 { margin:0; color:#302044; font-size:clamp(34px,9vw,45px); line-height:1.04; letter-spacing:-1.8px; }
+.auth-welcome__hero p { max-width:330px; margin:14px 0 0; color:#776d86; font-size:15px; line-height:1.5; }
+.auth-welcome__spark { position:absolute; right:12px; top:-28px; color:#a987ec; font-size:54px; }
+.auth-welcome__benefits { display:grid; gap:13px; margin:8px 0 25px; }
+.auth-welcome__benefits>div { display:flex; align-items:center; gap:13px; }
+.auth-welcome__benefits>div>span { display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px; border-radius:15px; color:#7548c9; background:#e9e0fb; font-size:20px; }
+.auth-welcome__benefits p { display:grid; gap:3px; margin:0; }
+.auth-welcome__benefits strong { color:#3e3150; font-size:13px; }
+.auth-welcome__benefits small { color:#8b8298; font-size:11px; }
+.auth-yandex-button { display:flex; align-items:center; justify-content:center; gap:11px; width:100%; min-height:54px; border:0; border-radius:17px; color:#fff; background:#292832; box-shadow:0 10px 24px rgba(40,34,52,.16); font-size:15px; font-weight:800; }
+.auth-yandex-mark { display:grid; place-items:center; width:27px; height:27px; border-radius:9px; color:#fff; background:#fc3f1d; font-weight:900; }
+.auth-skip-button { min-height:48px; margin-top:8px; border:0; color:#7046c1; background:transparent; font-size:14px; font-weight:750; }
+.auth-welcome__footnote { margin:10px auto 0; max-width:310px; color:#9a91a6; font-size:10px; line-height:1.45; text-align:center; }
