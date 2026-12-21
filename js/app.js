@@ -6,11 +6,13 @@ import { $, showToast, renderOffers, renderFilters, renderHistory, renderReviewR
 
 const state = loadState();
 let activeFilter = "Все";
+let activeCategory = "Все";
 let pendingOffers = [];
 let isRecognizing = false;
 
 function refresh() {
-  renderOffers(state.offers, activeFilter);
+  renderCategories(state.offers, activeCategory, category => { activeCategory = activeCategory === category ? "Все" : category; refresh(); });
+  renderOffers(state.offers, activeFilter, activeCategory);
   renderFilters(BANKS, activeFilter, bank => { activeFilter = bank; refresh(); });
   renderHistory(state.history);
 }
@@ -117,6 +119,7 @@ $("#saveOffersButton").addEventListener("click", () => {
   state.history = nextState.history;
   $("#reviewDialog").close();
   activeFilter = "Все";
+  activeCategory = "Все";
   refresh();
   showToast("Предложения сохранены.");
 });
@@ -132,6 +135,7 @@ $("#clearHistoryButton").addEventListener("click", () => {
   showToast("История очищена.");
 });
 
-$("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; refresh(); });
+$("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; activeCategory = "Все"; refresh(); });
+$("#resetCategoryButton").addEventListener("click", () => { activeCategory = "Все"; refresh(); });
 $("#profileButton").addEventListener("click", () => showToast("Профиль появится в следующей версии."));
 refresh();
