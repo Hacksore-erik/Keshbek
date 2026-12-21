@@ -1,4 +1,4 @@
-import { parseAlfaOffers } from "./alfa-parser.js?v=beta-1.5";
+import { parseAlfaOffers } from "./alfa-parser.js?v=beta-1.35";
 import { parseTBankOffers, looksLikeTBankScreen } from "./tbank-parser.js?v=beta-1.16";
 
 const BANK_PATTERNS = [
