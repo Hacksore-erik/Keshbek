@@ -1,6 +1,10 @@
 import { STORAGE_KEY } from "./config.js";
 
-const EMPTY_STATE = () => ({ offers: [], history: [] });
+const EMPTY_STATE = () => ({
+  offers: [], history: [],
+  reminderSettings: { enabled: true, defaultDay: 25, banks: {} },
+  bankUpdatedPeriods: {}
+});
 
 function normalizeState(value) {
   if (!value || typeof value !== "object") return EMPTY_STATE();
@@ -13,7 +17,13 @@ function normalizeState(value) {
     ) : [],
     history: Array.isArray(value.history) ? value.history.filter(item =>
       item && typeof item === "object" && typeof item.label === "string"
-    ).slice(0, 100) : []
+    ).slice(0, 100) : [],
+    reminderSettings: {
+      enabled: value.reminderSettings?.enabled !== false,
+      defaultDay: Math.min(28, Math.max(1, Number(value.reminderSettings?.defaultDay) || 25)),
+      banks: value.reminderSettings?.banks && typeof value.reminderSettings.banks === "object" ? value.reminderSettings.banks : {}
+    },
+    bankUpdatedPeriods: value.bankUpdatedPeriods && typeof value.bankUpdatedPeriods === "object" ? value.bankUpdatedPeriods : {}
   };
 }
 
