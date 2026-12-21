@@ -35,7 +35,7 @@ $("#screenshotInput").addEventListener("change", async event => {
   $("#reviewDialog").showModal();
   $("#recognitionStatus").textContent = `Подготовка: ${files.length} изображений…`;
 
-  let detectedBank = "Другой";
+  const detectedBanks = new Set();
   let failedFiles = 0;
   try {
     for (let index = 0; index < files.length; index++) {
@@ -45,11 +45,7 @@ $("#screenshotInput").addEventListener("change", async event => {
           $("#recognitionStatus").textContent = `Изображение ${index + 1} из ${files.length}: ${progress}%`;
         });
         const parsed = parseOffers(text);
-        if (parsed.bank !== "Другой" && detectedBank !== "Другой" && detectedBank !== parsed.bank) {
-          detectedBank = "Другой";
-        } else if (parsed.bank !== "Другой") {
-          detectedBank = parsed.bank;
-        }
+        if (parsed.bank !== "Другой") detectedBanks.add(parsed.bank);
         pendingOffers.push(...parsed.offers);
       } catch (error) {
         failedFiles++;
@@ -60,7 +56,7 @@ $("#screenshotInput").addEventListener("change", async event => {
     pendingOffers = pendingOffers.filter((item, index, array) =>
       array.findIndex(other => other.category === item.category && other.rate === item.rate) === index
     );
-    $("#bankSelect").value = detectedBank;
+    $("#bankSelect").value = detectedBanks.size === 1 ? [...detectedBanks][0] : "Другой";
     const message = pendingOffers.length
       ? `Найдено категорий: ${pendingOffers.length}. Проверьте результат.`
       : "Категории не распознаны уверенно. Добавьте их вручную.";
