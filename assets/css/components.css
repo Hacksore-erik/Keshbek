@@ -346,3 +346,18 @@
   object-fit:contain;
   border-radius:inherit;
 }
+
+
+/* Manual cashback entry — clearer mobile-first fields */
+.review-dialog.manual-entry .dialog-head .eyebrow { color:#8550cf; }
+.review-dialog.manual-entry .dialog-hint { padding:10px 12px; border-radius:12px; background:#f5efff; color:#655779; }
+.review-dialog.manual-entry .categories-toolbar .field-label { font-size:17px; }
+.review-dialog.manual-entry .recognized-row { grid-template-columns:30px minmax(0,1fr) 68px 28px; }
+.review-dialog.manual-entry .recognized-row .recognized-category { font-size:13px; }
+.review-dialog.manual-entry .recognized-row .recognized-condition { font-size:11px; }
+.review-dialog.manual-entry .recognized-row .recognized-rate::placeholder { color:#9b82c9; opacity:1; }
+.review-dialog.manual-entry .recognized-count { background:#f0e9ff; color:#7042c4; }
+@media (max-width:380px) {
+  .review-dialog.manual-entry .recognized-row { grid-template-columns:28px minmax(0,1fr) 58px 26px; gap:3px 5px; padding:5px; }
+  .review-dialog.manual-entry .recognized-row .recognized-category { font-size:12px; }
+}
