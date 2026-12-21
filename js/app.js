@@ -21,9 +21,9 @@ function refresh() {
   renderHistory(state.history);
 }
 
-function openAddMethod() { $("#addMethodDialog").showModal(); }
+function openAddMethod() { $("#addMethodDialog").hidden = false; document.body.classList.add("entry-open"); window.scrollTo(0, 0); }
 $("#navAddButton").addEventListener("click", openAddMethod);
-$("#closeAddMethod").addEventListener("click", () => $("#addMethodDialog").close());
+$("#closeAddMethod").addEventListener("click", () => { $("#addMethodDialog").hidden = true; document.body.classList.remove("entry-open"); });
 $("#addByScreenshot").addEventListener("click", () => {
   if (!isRecognizing) $("#screenshotInput").click();
 });
@@ -53,7 +53,7 @@ function syncBankPicker(selectId) {
 }
 
 $("#addManually").addEventListener("click", () => {
-  $("#addMethodDialog").close();
+  $("#addMethodDialog").hidden = true;
   pendingOffers = [];
   $("#reviewDialog").classList.add("manual-entry");
   $("#reviewEyebrow").textContent = "РУЧНОЕ ДОБАВЛЕНИЕ";
@@ -70,7 +70,7 @@ $("#screenshotInput").addEventListener("change", async event => {
   const files = [...(event.target.files || [])];
   if (!files.length || isRecognizing) return;
 
-  $("#addMethodDialog").close();
+  $("#addMethodDialog").hidden = true;
   isRecognizing = true;
   pendingOffers = [];
   $("#openUploadButton").disabled = true;
@@ -123,7 +123,7 @@ $("#screenshotInput").addEventListener("change", async event => {
 $("#addRowButton").addEventListener("click", () => addReviewRow($("#recognizedRows")));
 
 $("#addQuickEntry").addEventListener("click", () => {
-  $("#addMethodDialog").close();
+  $("#addMethodDialog").hidden = true;
   $("#quickBankSelect").value = "Другой"; syncBankPicker("quickBankSelect");
   $("#quickEntryText").value = "";
   $("#quickEntryPage").hidden = false;
