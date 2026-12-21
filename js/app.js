@@ -17,9 +17,22 @@ function refresh() {
   renderHistory(state.history);
 }
 
-$("#openUploadButton").addEventListener("click", () => {
+function openAddMethod() { $("#addMethodDialog").showModal(); }
+$("#navAddButton").addEventListener("click", openAddMethod);
+$("#closeAddMethod").addEventListener("click", () => $("#addMethodDialog").close());
+$("#addByScreenshot").addEventListener("click", () => {
+  $("#addMethodDialog").close();
   if (!isRecognizing) $("#screenshotInput").click();
 });
+$("#addManually").addEventListener("click", () => {
+  $("#addMethodDialog").close();
+  pendingOffers = [];
+  $("#bankSelect").value = "Другой";
+  $("#recognitionStatus").textContent = "Выберите банк и заполните категорию, процент и при необходимости условие.";
+  renderReviewRows([]);
+  $("#reviewDialog").showModal();
+});
+$("#openUploadButton").addEventListener("click", openAddMethod);
 
 $("#screenshotInput").addEventListener("change", async event => {
   const files = [...(event.target.files || [])];
