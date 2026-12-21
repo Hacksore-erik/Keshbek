@@ -39,7 +39,7 @@ function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, char
 function bankStyle(bank) {
   const value = String(bank || "").toLowerCase();
   if (value.includes("альфа")) return "bank-mark--alfa";
-  if (value.includes("т-") || value.includes("тинькофф")) return "bank-mark--t";
+  if (value.includes("т-") || value.includes("тинькофф") || value.includes("тбанк")) return "bank-mark--t";
   if (value.includes("сбер")) return "bank-mark--sber";
   if (value.includes("втб")) return "bank-mark--vtb";
   return "bank-mark--other";
@@ -47,7 +47,7 @@ function bankStyle(bank) {
 function bankInitials(bank) {
   const value = String(bank || "").toLowerCase();
   if (value.includes("альфа")) return "А";
-  if (value.includes("т-") || value.includes("тинькофф")) return "Т";
+  if (value.includes("т-") || value.includes("тинькофф") || value.includes("тбанк")) return "Т";
   if (value.includes("сбер")) return "С";
   if (value.includes("втб")) return "В";
   return value.slice(0, 1).toUpperCase() || "?";
