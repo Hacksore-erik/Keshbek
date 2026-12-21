@@ -7,6 +7,7 @@ const CDN_SOURCES = [
 
 let libraryPromise;
 let workerPromise;
+let activeCdnRoot = "https://cdn.jsdelivr.net/npm";
 
 function loadScript(url) {
   return new Promise((resolve, reject) => {
@@ -38,7 +39,9 @@ async function loadOcrLibrary() {
       const errors = [];
       for (const url of CDN_SOURCES) {
         try {
-          return await loadScript(url);
+          const library = await loadScript(url);
+          activeCdnRoot = url.includes("unpkg.com") ? "https://unpkg.com" : "https://cdn.jsdelivr.net/npm";
+          return library;
         } catch (error) {
           errors.push(error.message);
         }
@@ -60,9 +63,9 @@ async function getWorker(onProgress) {
             onProgress(Math.round((message.progress || 0) * 100));
           }
         },
-        workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+        workerPath: activeCdnRoot + "/tesseract.js@5.1.1/dist/worker.min.js",
         langPath: "https://tessdata.projectnaptha.com/4.0.0",
-        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1"
+        corePath: activeCdnRoot + "/tesseract.js-core@5.0.0"
       });
     })().catch(error => {
       workerPromise = null;
