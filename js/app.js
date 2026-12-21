@@ -2,7 +2,7 @@ import { BANKS } from "./config.js?v=beta-1.7";
 import { loadState, saveState } from "./storage.js?v=beta-1.7";
 import { recognizeImage } from "./ocr.js?v=beta-1.7";
 import { parseOffers } from "./parser.js?v=beta-1.16";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.29";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.31";
 
 const state = loadState();
 
@@ -168,6 +168,11 @@ document.querySelectorAll("[data-profile-action]").forEach(item => item.addEvent
 }));
 $("#editProfileButton").addEventListener("click", () => showToast("Редактирование профиля появится позже."));
 refresh();
+
+// Hide splash only after local data has been read and the first UI render has painted.
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  document.body.classList.add("app-ready");
+}));
 
 // Re-render saved cashback after the page becomes visible again.
 window.addEventListener("pageshow", () => refresh());
