@@ -359,9 +359,9 @@ function renderComparison() {
   old.forEach(item => {
     if (!newByName.has(item.category.toLowerCase())) rows.push({name:item.category, rate:"—", status:"Больше не предлагается", kind:"removed"});
   });
-  const changed = rows.filter(row => row.kind !== "same").length;
-  $("#compareIntro").textContent = `${bank}: найдено ${offers.length} новых категорий. Изменений: ${changed}. Проверьте результат перед заменой.`;
-  $("#comparisonRows").innerHTML = rows.map(row => `<div class="comparison-row"><div><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.status)}</small></div><b class="comparison-rate ${row.kind}">${escapeHtml(row.rate)}</b></div>`).join("") || '<div class="empty-state">Нет категорий для сравнения.</div>';
+  const counts = {new:rows.filter(row=>row.kind==="new").length,changed:rows.filter(row=>row.kind==="changed").length,same:rows.filter(row=>row.kind==="same").length,removed:rows.filter(row=>row.kind==="removed").length};
+  $("#compareIntro").innerHTML = `<strong>${escapeHtml(bank)} · сравнение с текущими предложениями</strong><div class="comparison-legend"><span class="legend-new">+ ${counts.new} новых</span><span class="legend-changed">↗ ${counts.changed} изменились</span><span class="legend-same">= ${counts.same} без изменений</span><span class="legend-removed">− ${counts.removed} исчезли</span></div><small>Зелёный — добавлено · фиолетовый — изменился процент · красный — больше не предлагается.</small>`;
+  $("#comparisonRows").innerHTML = rows.map(row => `<div class="comparison-row ${row.kind}"><div><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.status)}</small></div><b class="comparison-rate ${row.kind}">${escapeHtml(row.rate)}</b></div>`).join("") || '<div class="empty-state">Нет категорий для сравнения.</div>';
 }
 $("#cancelComparison").addEventListener("click", () => {
   $("#comparePage").hidden = true;
