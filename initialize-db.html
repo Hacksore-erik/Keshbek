@@ -30,7 +30,7 @@ document.getElementById("run").addEventListener("click",async()=>{
  if(!token){out.textContent="Введи токен.";return;}
  const button=document.getElementById("run");button.disabled=true;out.textContent="Выполняю запрос…";
  try{
-  const response=await fetch(API,{method:"POST",headers:{"Authorization":"Bearer "+token}});
+  const response=await fetch(API,{method:"POST",headers:{"X-Bootstrap-Token":token}});
   const body=await response.text();
   out.textContent="HTTP "+response.status+"\n"+body;
   if(response.ok) document.getElementById("token").value="";
