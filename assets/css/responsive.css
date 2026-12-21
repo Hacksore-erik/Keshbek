@@ -1,0 +1,2 @@
+@media (min-width:700px) { .app-shell { padding-left:34px; padding-right:34px; } .offer-list { grid-template-columns:1fr 1fr; } .upload-card { grid-template-columns:48px 1fr auto; align-items:center; } .upload-card .primary-button { grid-column:auto; } }
+@media (max-width:380px) { .app-shell { padding-left:15px; padding-right:15px; } .summary-card { gap:16px; padding:20px; } .summary-card strong { font-size:26px; } .recognized-row { grid-template-columns:1fr 70px 30px; } }
