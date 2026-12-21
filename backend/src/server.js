@@ -51,9 +51,10 @@ function getCookie(req, name) {
 }
 
 function sign(value) {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret || secret.length < 32) throw new Error("SESSION_SECRET must contain at least 32 characters");
-  return createHmac("sha256", secret).update(value).digest("base64url");
+  const secret = process.env.YANDEX_CLIENT_SECRET;
+  if (!secret || secret.length < 16) throw new Error("YANDEX_CLIENT_SECRET is not configured");
+  const signingKey = createHmac("sha256", secret).update("cashbackus-session-signing-v1").digest();
+  return createHmac("sha256", signingKey).update(value).digest("base64url");
 }
 
 function makeSignedValue(payload) {
@@ -86,9 +87,9 @@ function clearCookie(res, name) {
 }
 
 function requiredYandexConfig() {
-  const { YANDEX_CLIENT_ID, YANDEX_CLIENT_SECRET, SESSION_SECRET } = process.env;
-  if (!YANDEX_CLIENT_ID || !YANDEX_CLIENT_SECRET || !SESSION_SECRET || SESSION_SECRET.length < 32) {
-    throw new Error("Yandex OAuth or session environment variables are not configured");
+  const { YANDEX_CLIENT_ID, YANDEX_CLIENT_SECRET } = process.env;
+  if (!YANDEX_CLIENT_ID || !YANDEX_CLIENT_SECRET || YANDEX_CLIENT_SECRET.length < 16) {
+    throw new Error("Yandex OAuth environment variables are not configured");
   }
   return { clientId: YANDEX_CLIENT_ID, clientSecret: YANDEX_CLIENT_SECRET };
 }
