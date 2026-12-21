@@ -41,71 +41,64 @@
 .nav-item span { font-size:21px; }
 .nav-item.active { color:var(--purple); font-weight:800; }
 
-/* Recognition review — polished card-based experience */
+/* Recognition review — compact iPhone layout */
 .review-dialog {
-  width:min(94vw,520px);
-  max-width:520px;
-  max-height:min(90dvh,860px);
+  width:min(90vw,480px);
+  max-width:480px;
+  max-height:84dvh;
   padding:0;
   border:1px solid rgba(255,255,255,.82);
-  border-radius:28px;
+  border-radius:24px;
   background:linear-gradient(160deg,#fff 0%,#fbf9ff 100%);
   color:var(--ink);
-  box-shadow:0 28px 90px rgba(39,20,78,.28);
+  box-shadow:0 24px 70px rgba(39,20,78,.25);
   overflow:hidden;
 }
-.review-dialog::backdrop { background:rgba(38,25,63,.48); backdrop-filter:blur(8px); }
+.review-dialog::backdrop { background:rgba(38,25,63,.46); backdrop-filter:blur(7px); }
 .dialog-inner {
   display:flex;
   flex-direction:column;
-  max-height:min(90dvh,860px);
-  padding:clamp(17px,4vw,25px);
+  max-height:84dvh;
+  padding:16px;
   overflow-y:auto;
   overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
 }
-.dialog-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.dialog-head h2 { margin:4px 0 0; font-size:clamp(23px,5.5vw,29px); line-height:1.08; letter-spacing:-.9px; }
-.dialog-head .eyebrow { margin:0; color:#8a7aa8; font-size:10px; font-weight:800; letter-spacing:1.6px; }
-.close-button { flex:0 0 40px; width:40px; height:40px; border-radius:14px; box-shadow:none; background:#f0e9ff; color:#6336c8; font-size:22px; }
-.dialog-hint { margin:8px 0 17px; color:var(--muted); font-size:13px; line-height:1.4; }
-.field-label { display:block; margin:0 0 7px; font-size:13px; font-weight:800; }
-.field { width:100%; min-width:0; height:48px; border:1px solid #e6ddf7; border-radius:15px; padding:0 14px; color:var(--ink); background:#fff; font:inherit; box-shadow:0 2px 8px rgba(75,45,120,.035); }
-.categories-toolbar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:20px 0 10px; }
-.categories-toolbar .field-label { margin:0; font-size:19px; letter-spacing:-.5px; }
-.recognized-count { display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:999px; background:#e8f8ef; color:#16834c; font-size:11px; font-weight:800; white-space:nowrap; }
-.recognized-rows { display:grid; gap:8px; margin:0 0 13px; }
+.dialog-inner > * { flex-shrink:0; }
+.dialog-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.dialog-head h2 { margin:3px 0 0; font-size:23px; line-height:1.08; letter-spacing:-.7px; }
+.dialog-head .eyebrow { margin:0; color:#8a7aa8; font-size:9px; font-weight:800; letter-spacing:1.35px; }
+.close-button { flex:0 0 36px; width:36px; height:36px; border-radius:12px; box-shadow:none; background:#f0e9ff; color:#6336c8; font-size:20px; }
+.dialog-hint { margin:7px 0 12px; color:var(--muted); font-size:12px; line-height:1.35; }
+.dialog-inner > .field-label { display:block; flex:none; margin:0 0 5px; font-size:12px; font-weight:800; }
+.dialog-inner > .field { display:block; flex:none; width:100%; min-width:0; height:42px; min-height:42px; border:1px solid #e6ddf7; border-radius:13px; padding:0 12px; color:var(--ink); background:#fff; font:inherit; font-size:14px; box-shadow:0 2px 8px rgba(75,45,120,.035); }
+.categories-toolbar { display:flex; flex:none; justify-content:space-between; align-items:center; gap:8px; margin:14px 0 8px; }
+.categories-toolbar .field-label { margin:0; font-size:17px; letter-spacing:-.4px; }
+.recognized-count { display:inline-flex; align-items:center; gap:5px; padding:6px 9px; border-radius:999px; background:#e8f8ef; color:#16834c; font-size:10px; font-weight:800; white-space:nowrap; }
+.recognized-rows { display:grid; flex:none; gap:6px; margin:0 0 10px; }
 .recognized-row {
   display:grid;
-  grid-template-columns:42px minmax(0,1fr) 76px 34px;
-  grid-template-rows:48px auto;
+  flex:none;
+  grid-template-columns:34px minmax(0,1fr) 62px 28px;
+  grid-template-rows:40px 27px;
   align-items:center;
-  gap:5px 8px;
-  padding:7px;
+  gap:3px 6px;
+  padding:5px 7px;
   border:1px solid #e8def8;
-  border-radius:17px;
-  background:rgba(255,255,255,.92);
-  box-shadow:0 3px 10px rgba(75,45,120,.035);
+  border-radius:14px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 2px 7px rgba(75,45,120,.025);
 }
-.recognized-icon { grid-column:1; grid-row:1; display:grid; place-items:center; width:38px; height:38px; border-radius:13px; background:#f1eaff; font-size:21px; }
-.recognized-row input { min-width:0; height:42px; border:0; outline:0; border-radius:11px; padding:0 9px; color:var(--ink); background:transparent; font:inherit; font-size:14px; }
+.recognized-icon { grid-column:1; grid-row:1; display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#f1eaff; font-size:17px; }
+.recognized-row input { min-width:0; height:36px; border:0; outline:0; border-radius:9px; padding:0 7px; color:var(--ink); background:transparent; font:inherit; font-size:13px; }
 .recognized-row input:focus { outline:2px solid rgba(113,65,205,.2); background:#fcfaff; }
 .recognized-row .recognized-category { grid-column:2; grid-row:1; width:100%; font-weight:700; }
-.recognized-row .recognized-rate { grid-column:3; grid-row:1; width:100%; text-align:center; border-radius:12px; background:#f0e8ff; color:#5f2dc2; font-weight:850; font-size:16px; }
-.recognized-row .recognized-delete { grid-column:4; grid-row:1; width:34px; height:34px; padding:0; border:0; border-radius:50%; background:#fff0f5; color:#c34d82; font-size:20px; line-height:1; }
-.recognized-row .recognized-condition { grid-column:2 / 4; grid-row:2; width:100%; height:30px; padding:0 9px; border-radius:9px; background:#f8f6fb; color:#6d647a; font-size:11px; }
-.recognized-row .recognized-condition:placeholder-shown { color:#9991a7; }
-.secondary-button { align-self:stretch; min-height:44px; border:0; border-radius:13px; padding:10px 14px; color:#6336c8; background:#f0e9ff; font-size:14px; font-weight:800; text-align:left; }
-.full-button { width:100%; min-height:54px; margin-top:14px; border:0; border-radius:16px; font-size:16px; font-weight:850; background:linear-gradient(100deg,#7548d5,#854bd8); box-shadow:0 9px 22px rgba(112,67,204,.2); }
-.small-note { display:flex; gap:9px; align-items:flex-start; margin:11px 0 0; color:var(--muted); font-size:11px; line-height:1.45; }
-@media (max-width:380px) {
-  .dialog-inner { padding:15px; }
-  .recognized-row { grid-template-columns:36px minmax(0,1fr) 66px 30px; gap:4px 5px; padding:6px; }
-  .recognized-icon { width:34px; height:34px; font-size:19px; }
-  .recognized-row .recognized-delete { width:30px; height:30px; }
-  .recognized-row input { padding:0 6px; font-size:13px; }
-  .categories-toolbar .field-label { font-size:17px; }
-  .recognized-count { padding:7px 9px; font-size:10px; }
-}
+.recognized-row .recognized-rate { grid-column:3; grid-row:1; width:100%; height:34px; text-align:center; border-radius:10px; background:#f0e8ff; color:#5f2dc2; font-weight:850; font-size:15px; }
+.recognized-row .recognized-delete { grid-column:4; grid-row:1; width:28px; height:28px; padding:0; border:0; border-radius:50%; background:#fff0f5; color:#c34d82; font-size:17px; line-height:1; }
+.recognized-row .recognized-condition { grid-column:2 / 4; grid-row:2; width:100%; height:25px; padding:0 7px; border-radius:8px; background:#f8f6fb; color:#6d647a; font-size:10px; }
+.secondary-button { flex:none; align-self:stretch; min-height:38px; border:0; border-radius:11px; padding:8px 12px; color:#6336c8; background:#f0e9ff; font-size:12px; font-weight:800; text-align:left; }
+.full-button { flex:none; width:100%; min-height:46px; margin-top:10px; border:0; border-radius:13px; font-size:14px; font-weight:850; background:linear-gradient(100deg,#7548d5,#854bd8); box-shadow:0 7px 16px rgba(112,67,204,.16); }
+.small-note { display:flex; flex:none; gap:7px; align-items:flex-start; margin:8px 0 0; color:var(--muted); font-size:10px; line-height:1.35; }
 
 /* Swipeable cashback category rail */
 .selected-category-grid { display:flex; gap:10px; overflow-x:auto; overflow-y:hidden; margin:0 -14px 16px; padding:4px 14px 12px; scroll-snap-type:x mandatory; scroll-padding-inline:14px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
