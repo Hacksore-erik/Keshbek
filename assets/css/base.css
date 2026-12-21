@@ -18,3 +18,16 @@ h3 { margin:0 0 6px; font-size:17px; }
 .muted-light { color:rgba(255,255,255,.72); font-size:12px; }
 
 .brand-logo { display:block; width:38px; height:38px; flex:0 0 38px; object-fit:contain; border-radius:12px; }
+
+.welcome-mascot {
+  display:block;
+  width:76px;
+  height:76px;
+  flex:0 0 76px;
+  object-fit:contain;
+  margin-right:0;
+  filter:drop-shadow(0 5px 9px rgba(118,84,216,.16));
+}
+@media (max-width:380px) {
+  .welcome-mascot { width:64px; height:64px; flex-basis:64px; }
+}
