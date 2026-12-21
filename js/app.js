@@ -97,6 +97,48 @@ $("#screenshotInput").addEventListener("change", async event => {
 
 $("#addRowButton").addEventListener("click", () => addReviewRow($("#recognizedRows")));
 
+$("#quickEntryToggle").addEventListener("click", () => {
+  const panel = $("#quickEntryPanel");
+  panel.hidden = !panel.hidden;
+  $("#quickEntryToggle span").textContent = panel.hidden ? "＋" : "−";
+  if (!panel.hidden) $("#quickEntryText").focus();
+});
+
+$("#quickEntryApply").addEventListener("click", () => {
+  const lines = $("#quickEntryText").value.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const parsed = [];
+  const invalid = [];
+  for (const line of lines) {
+    const rateMatch = line.match(/(\\d{1,2}(?:[.,]\\d{1,2})?)\\s*%/);
+    if (!rateMatch) { invalid.push(line); continue; }
+    const rate = Number(rateMatch[1].replace(",", "."));
+    const before = line.slice(0, rateMatch.index).replace(/[|;—–,:\\s-]+$/g, "").trim();
+    const after = line.slice(rateMatch.index + rateMatch[0].length).replace(/^[|;—–,:\\s-]+/g, "").trim();
+    const category = before || after.split(/[|;—–]/)[0].trim();
+    const condition = before ? after : after.slice(category.length).replace(/^[|;—–,:\\s-]+/g, "").trim();
+    if (!category || category.length > 55 || !(rate > 0 && rate <= 100)) { invalid.push(line); continue; }
+    parsed.push({category, rate, condition});
+  }
+  if (!parsed.length) {
+    showToast("Не нашёл строки с категорией и процентом. Пример: Кафе — 5%.");
+    return;
+  }
+  const root = $("#recognizedRows");
+  const existing = [...root.querySelectorAll(".recognized-row")];
+  const empty = existing.length === 1 &&
+    !existing[0].querySelector(".recognized-category").value.trim() &&
+    !existing[0].querySelector(".recognized-rate").value;
+  if (empty) root.innerHTML = "";
+  parsed.forEach(item => addReviewRow(root, item));
+  $("#quickEntryText").value = "";
+  $("#quickEntryPanel").hidden = true;
+  $("#quickEntryToggle span").textContent = "＋";
+  $("#recognitionStatus").textContent = invalid.length
+    ? `Добавлено: ${parsed.length}. Не удалось разобрать строк: ${invalid.length} — их можно внести вручную.`
+    : `Добавлено категорий: ${parsed.length}. Проверьте и сохраните.`;
+  showToast(`Добавлено категорий: ${parsed.length}`);
+});
+
 $("#saveOffersButton").addEventListener("click", () => {
   const bank = $("#bankSelect").value;
   const rows = [...$("#recognizedRows").querySelectorAll(".recognized-row")];
