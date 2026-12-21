@@ -44,7 +44,7 @@ export function renderCategories(offers, active, onSelect) {
 }
 function categoryIcon(category) {
   const value = String(category).toLowerCase();
-  if (/продукт|пятероч|магазин|супермаркет/.test(value)) return "🛒";
+  if (/продукт|пятероч|пятёроч|магазин|супермаркет/.test(value)) return "🛒";
   if (/кафе|ресторан|фастфуд|еда/.test(value)) return "🍔";
   if (/такси/.test(value)) return "🚕";
   if (/транспорт|путешеств|авиа/.test(value)) return "✈️";
