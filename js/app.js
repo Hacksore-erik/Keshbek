@@ -1,10 +1,56 @@
-import { BANKS } from "./config.js?v=beta-1.63";
-import { loadState, saveState } from "./storage.js?v=beta-1.63";
-import { recognizeImage } from "./ocr.js?v=beta-1.63";
+import { BANKS } from "./config.js?v=beta-1.70";
+import { loadState, saveState } from "./storage.js?v=beta-1.70";
+import { recognizeImage } from "./ocr.js?v=beta-1.70";
 import { parseOffers } from "./parser.js?v=beta-1.36";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.63";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.70";
 
 const state = loadState();
+
+const API_BASE = "https://bbagobeclastjo861ctv.containers.yandexcloud.net";
+const AUTH_CHOICE_KEY = "cashbackus:auth-choice:v1";
+function openYandexLogin() {
+  window.location.href = API_BASE + "/auth/yandex/start";
+}
+function updateAccountCard() {
+  const choice = localStorage.getItem(AUTH_CHOICE_KEY);
+  const title = $("#profileAccountTitle");
+  const subtitle = $("#profileAccountSubtitle");
+  const avatar = $("#editProfileButton .profile-avatar");
+  if (!title || !subtitle) return;
+  if (choice === "yandex") {
+    title.textContent = "Вход через Яндекс";
+    subtitle.textContent = "Авторизация завершена";
+    if (avatar) avatar.textContent = "Я";
+  } else {
+    title.textContent = "Создать аккаунт";
+    subtitle.textContent = "Войти через Яндекс и сохранить свои данные";
+    if (avatar) avatar.textContent = "+";
+  }
+}
+function initOptionalAuth() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("auth") === "success") {
+    localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
+    params.delete("auth");
+    const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+    window.history.replaceState({}, "", clean);
+  } else if (params.get("auth") === "failed" || params.get("auth") === "denied") {
+    showToast("Не удалось войти через Яндекс. Попробуйте ещё раз.");
+    params.delete("auth");
+    const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+    window.history.replaceState({}, "", clean);
+  }
+  $("#welcomeYandexButton").addEventListener("click", openYandexLogin);
+  $("#skipAuthButton").addEventListener("click", () => {
+    localStorage.setItem(AUTH_CHOICE_KEY, "guest");
+    $("#authWelcome").hidden = true;
+  });
+  updateAccountCard();
+  if (!localStorage.getItem(AUTH_CHOICE_KEY) && params.get("auth") !== "failed" && params.get("auth") !== "denied") {
+    $("#authWelcome").hidden = false;
+  }
+}
+
 
 // Prevent Safari from restoring a mid-page scroll position on app launch.
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -341,7 +387,13 @@ document.querySelectorAll("[data-profile-action]").forEach(item => item.addEvent
   const labels = {banks:"Мои банки",categories:"Избранные категории",help:"Помощь и поддержка",privacy:"Политика конфиденциальности"};
   showToast((labels[item.dataset.profileAction] || "Раздел") + " — раздел в разработке.");
 }));
-$("#editProfileButton").addEventListener("click", () => showToast("Редактирование профиля появится позже."));
+$("#editProfileButton").addEventListener("click", () => {
+  if (localStorage.getItem(AUTH_CHOICE_KEY) === "yandex") {
+    showToast("Вы вошли через Яндекс.");
+    return;
+  }
+  openYandexLogin();
+});
 
 function renderComparison() {
   if (!pendingComparison) return;
@@ -428,6 +480,7 @@ $("#saveReminderSettings").addEventListener("click", () => {
 });
 
 refresh();
+initOptionalAuth();
 
 // Hide splash only after local data has been read and the first UI render has painted.
 requestAnimationFrame(() => requestAnimationFrame(() => {
