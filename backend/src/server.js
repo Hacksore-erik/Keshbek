@@ -31,7 +31,10 @@ app.get("/health", (_req, res) => {
 
 app.get("/ready", async (_req, res) => {
   try {
-    await checkDatabase();
+    const connected = await checkDatabase();
+    if (!connected) {
+      return res.status(503).json({ ok: false, database: "unavailable" });
+    }
     res.status(200).json({ ok: true, database: "connected" });
   } catch (error) {
     console.error("Readiness check failed:", error.message);
