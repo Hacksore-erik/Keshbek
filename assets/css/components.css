@@ -770,9 +770,9 @@ body.entry-open .bottom-nav { display:none; }
   box-shadow:0 6px 18px rgba(111,70,169,.07);
 }
 .refresh-reminder[hidden] { display:none !important; }
-.refresh-reminder__top { position:relative; display:flex; align-items:center; justify-content:center; min-height:22px; margin-bottom:7px; text-align:center; }
-.refresh-reminder__tag { color:#8952c8; font-size:9px; font-weight:850; letter-spacing:1px; text-align:center; }
-.refresh-reminder__spark { position:absolute; right:0; top:50%; transform:translateY(-50%); }
+.refresh-reminder__top { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+.refresh-reminder__tag { color:#8952c8; font-size:9px; font-weight:850; letter-spacing:1px; }
+.refresh-reminder__spark { color:#c17be9; font-size:19px; }
 .refresh-reminder__spark { color:#c17be9; font-size:19px; }
 .refresh-reminder > strong { display:block; color:#332044; font-size:16px; letter-spacing:-.3px; }
 .refresh-reminder > p { margin:5px 0 10px; color:#786a89; font-size:11px; line-height:1.4; }
