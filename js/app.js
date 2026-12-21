@@ -37,7 +37,7 @@ $("#addManually").addEventListener("click", () => {
   $("#bankSelect").value = "Другой";
   $("#recognitionStatus").textContent = "Выберите банк, укажите категорию и процент. Условие можно пропустить.";
   renderReviewRows([]);
-  $("#reviewDialog").showModal();
+  $("#reviewDialog").hidden = false; document.body.classList.add("entry-open"); window.scrollTo(0, 0);
 });
 $("#openUploadButton").addEventListener("click", openAddMethod);
 
@@ -54,7 +54,7 @@ $("#screenshotInput").addEventListener("change", async event => {
   $("#reviewEyebrow").textContent = "ПРОВЕРКА РАСПОЗНАВАНИЯ";
   $("#reviewTitle").textContent = "Проверьте данные";
   $("#saveOffersButton").textContent = "Сохранить предложения";
-  $("#reviewDialog").showModal();
+  $("#reviewDialog").hidden = false; document.body.classList.add("entry-open"); window.scrollTo(0, 0);
   $("#recognitionStatus").textContent = `Подготовка: ${files.length} изображений…`;
 
   const detectedBanks = new Set();
@@ -153,6 +153,11 @@ $("#quickEntryApply").addEventListener("click", () => {
   showToast(`Добавлено категорий: ${parsed.length}`);
 });
 
+$("#closeEntryPage").addEventListener("click", () => {
+  $("#reviewDialog").hidden = true;
+  document.body.classList.remove("entry-open");
+});
+
 $("#saveOffersButton").addEventListener("click", () => {
   const bank = $("#bankSelect").value;
   const rows = [...$("#recognizedRows").querySelectorAll(".recognized-row")];
@@ -195,7 +200,7 @@ $("#saveOffersButton").addEventListener("click", () => {
 
   state.offers = nextState.offers;
   state.history = nextState.history;
-  $("#reviewDialog").close();
+  $("#reviewDialog").hidden = true; document.body.classList.remove("entry-open");
   activeFilter = "Все";
   activeCategory = "Все";
   refresh();
