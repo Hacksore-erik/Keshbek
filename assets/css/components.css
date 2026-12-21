@@ -12,7 +12,13 @@
 .filter-chip.active { color:#fff; border-color:var(--purple); background:var(--purple); }
 .offer-list { display:grid; gap:10px; }
 .offer-card { display:flex; align-items:center; gap:13px; padding:15px; border-radius:var(--radius-md); background:var(--surface); box-shadow:0 5px 20px rgba(40,25,70,.035); }
-.bank-mark { flex:0 0 42px; display:grid; place-items:center; width:42px; height:42px; border-radius:14px; background:var(--purple-soft); color:var(--purple); font-size:15px; font-weight:800; }
+.bank-mark { flex:0 0 46px; display:grid; place-items:center; width:46px; height:46px; border-radius:15px; color:#fff; font-size:17px; font-weight:850; letter-spacing:-.5px; box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 12px rgba(35,25,60,.10); }
+.bank-mark span { display:grid; place-items:center; width:100%; height:100%; border-radius:inherit; }
+.bank-mark--alfa { background:linear-gradient(145deg,#8b70e8,#6848c7); }
+.bank-mark--t { background:linear-gradient(145deg,#514a72,#29243f); }
+.bank-mark--sber { background:linear-gradient(145deg,#4b9d91,#32776e); }
+.bank-mark--vtb { background:linear-gradient(145deg,#6387d7,#3d5fa8); }
+.bank-mark--other { background:linear-gradient(145deg,#9a8abf,#76649e); }
 .offer-main { min-width:0; flex:1; }
 .offer-main strong { display:block; font-size:14px; }
 .offer-main span { display:block; margin-top:4px; color:var(--muted); font-size:12px; }
