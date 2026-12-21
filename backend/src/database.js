@@ -46,7 +46,8 @@ export async function initializeSchema() {
 export async function checkDatabase() {
   const client = await getDatabase();
   const result = await client`SELECT 1 AS ok`;
-  return result?.[0]?.[0]?.ok === 1 || result?.[0]?.[0]?.ok === 1n;
+  const value = result?.[0]?.[0]?.ok;
+  return value === 1 || value === 1n || value === "1";
 }
 
 export async function closeDatabase() {
