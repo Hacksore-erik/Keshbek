@@ -61,7 +61,12 @@ export function renderFilters(banks, active, onSelect) {
   root.querySelectorAll("button").forEach(button => button.addEventListener("click", () => onSelect(button.dataset.bank)));
 }
 export function renderHistory(history) {
-  $("#historyList").innerHTML = history.length ? history.slice(0,6).map(item => `<div class="history-item"><strong>${escapeHtml(item.label)}</strong><span>${new Date(item.date).toLocaleDateString("ru-RU")}</span></div>`).join("") : '<div class="empty-state">Изменения появятся здесь после добавления предложений.</div>';
+  $("#historyList").innerHTML = history.length ? history.slice(0,6).map(item => {
+    const archived = Array.isArray(item.offers) && item.offers.length
+      ? `<small class="history-archive">${item.offers.map(offer => `${escapeHtml(offer.category)} · ${Number(offer.rate)}%`).join(" · ")}</small>`
+      : "";
+    return `<div class="history-item"><strong>${escapeHtml(item.label)}</strong><span>${new Date(item.date).toLocaleDateString("ru-RU")}</span>${archived}</div>`;
+  }).join("") : '<div class="empty-state">Изменения появятся здесь после добавления предложений.</div>';
 }
 export function renderReviewRows(offers) {
   const root = $("#recognizedRows");
