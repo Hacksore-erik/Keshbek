@@ -148,14 +148,13 @@ $("#clearHistoryButton").addEventListener("click", () => {
 $("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; activeCategory = "Все"; refresh(); });
 $("#resetCategoryButton").addEventListener("click", () => { activeCategory = "Все"; refresh(); });
 function setPage(page) {
-  const home = page === "home" || page === "offers";
+  const home = page === "home" || page === "offers" || page === "cashback";
   $("main").hidden = !home;
   $("#historyPage").hidden = page !== "history";
   $("#profilePage").hidden = page !== "profile";
-  document.querySelectorAll(".nav-item[data-page]").forEach(item => item.classList.toggle("active", item.dataset.page === (page === "offers" ? "home" : page)));
-  if (page === "offers") {
-    $("#offerList").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  document.querySelectorAll(".nav-item[data-page]").forEach(item => item.classList.toggle("active", item.dataset.page === page));
+  if (page === "offers") $("#selectedCategories").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (page === "cashback") $("#offerList").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 document.querySelectorAll(".nav-item[data-page]").forEach(item => item.addEventListener("click", () => setPage(item.dataset.page)));
 $("#profileButton").addEventListener("click", () => setPage("profile"));
