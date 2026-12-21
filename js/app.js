@@ -261,6 +261,8 @@ $("#clearHistoryButton").addEventListener("click", () => {
 $("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; activeCategory = "Все"; refresh(); });
 $("#resetCategoryButton").addEventListener("click", () => { activeCategory = "Все"; refresh(); });
 function setPage(page) {
+  $("#addMethodDialog").hidden = true;
+  document.body.classList.remove("entry-open");
   const home = page === "home" || page === "offers" || page === "cashback";
   $("main").hidden = !home;
   $("#historyPage").hidden = page !== "history";
