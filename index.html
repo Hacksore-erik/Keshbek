@@ -6,26 +6,21 @@
   <meta name="theme-color" content="#f7f4ff">
   <meta name="description" content="Кэшбекус — все банковские предложения в одном месте">
   <title>Кэшбекус</title>
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=20261221-8">
-  <link rel="stylesheet" href="./assets/css/base.css?v=20261221-8">
-  <link rel="stylesheet" href="./assets/css/components.css?v=20261221-8">
-  <link rel="stylesheet" href="./assets/css/responsive.css?v=20261221-8">
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.1">
+  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.1">
+  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.1">
+  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.1">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Кэшбекус">
-        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.0</span>
+        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.1</span>
       </a>
       <button class="icon-button" id="profileButton" aria-label="Профиль">Э</button>
     </header>
-
     <main>
-      <section class="welcome-row">
-        <div><h1>Весь кэшбек<br>в одном месте</h1></div>
-        
-      </section>
-
+      <section class="welcome-row"><div><h1>Весь кэшбек<br>в одном месте</h1></div></section>
       <section class="promo-carousel" id="promoCarousel" aria-label="О Кэшбекусе">
         <div class="promo-track" id="promoTrack">
           <a class="promo-slide active" href="#offerList" aria-label="Кэшбекус — кэшбэк с покупок в одном приложении"><img src="./assets/images/banners/banner-service-01.png.PNG" alt="Кэшбекус — кэшбэк с покупок в одном приложении"></a>
@@ -40,49 +35,41 @@
           <button class="promo-dot" type="button" aria-label="Баннер 4" aria-pressed="false"></button>
         </div>
       </section>
-
       <section class="summary-card" aria-label="Сводка">
         <div><span class="muted-light">Предложений активно</span><strong id="activeCount">0</strong></div>
         <div class="summary-divider"></div>
         <div><span class="muted-light">Банков добавлено</span><strong id="bankCount">0</strong></div>
         <div class="summary-orb" aria-hidden="true"></div>
       </section>
-
       <section class="section-heading categories-heading">
         <div><p class="eyebrow">ТОЛЬКО ДОБАВЛЕННЫЕ ВАМИ</p><h2>Выбранные категории</h2></div>
         <button class="text-button" id="resetCategoryButton">Сбросить</button>
       </section>
       <section class="selected-category-grid" id="selectedCategories" aria-label="Выбранные категории"></section>
-
       <section class="section-heading">
         <div><p class="eyebrow">ВАШИ ПРЕДЛОЖЕНИЯ</p><h2>Кэшбэк сейчас</h2></div>
         <button class="text-button" id="showAllButton">Все <span>→</span></button>
       </section>
-
       <div class="filter-row" id="bankFilters" aria-label="Фильтр по банкам"></div>
       <section class="offer-list" id="offerList" aria-live="polite"></section>
-
       <section class="upload-card">
         <div class="upload-icon">⌁</div>
         <div class="upload-copy"><p class="upload-message">Загрузите скриншоты из банков — распознаем категории автоматически.</p></div>
         <button class="primary-button" id="openUploadButton">Распознать кэшбек</button>
         <input id="screenshotInput" type="file" accept="image/*" multiple hidden>
       </section>
-
       <section class="section-heading history-heading">
         <div><p class="eyebrow">ПОСЛЕДНИЕ ИЗМЕНЕНИЯ</p><h2>История</h2></div>
         <button class="text-button" id="clearHistoryButton">Очистить</button>
       </section>
       <section id="historyList" class="history-list"></section>
     </main>
-
     <nav class="bottom-nav" aria-label="Основная навигация">
       <a class="nav-item active" href="#top"><span>⌂</span>Главная</a>
       <a class="nav-item" href="#offerList"><span>▦</span>Категории</a>
       <a class="nav-item" href="#historyList"><span>◷</span>История</a>
     </nav>
   </div>
-
   <dialog class="review-dialog" id="reviewDialog">
     <form method="dialog" class="dialog-inner">
       <div class="dialog-head"><div><p class="eyebrow">ПРОВЕРКА РАСПОЗНАВАНИЯ</p><h2>Проверьте данные</h2></div><button class="icon-button close-button" value="cancel" aria-label="Закрыть">×</button></div>
@@ -92,11 +79,10 @@
       <div id="recognizedRows" class="recognized-rows"></div>
       <button type="button" class="secondary-button" id="addRowButton">+ Добавить категорию</button>
       <button type="button" class="primary-button full-button" id="saveOffersButton">Сохранить предложения</button>
-      <p class="small-note">Проверьте проценты и сроки перед сохранением. Распознавание может ошибаться.</p>
+      <p class="small-note">Проверьте категорию, процент и условие перед сохранением. OCR может ошибаться.</p>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=beta-1.1"></script>
 </body>
 </html>
