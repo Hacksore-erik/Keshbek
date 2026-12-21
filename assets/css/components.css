@@ -125,3 +125,15 @@
 .promo-dot { width:7px; height:7px; padding:0; border:0; border-radius:99px; background:rgba(255,255,255,.55); box-shadow:0 1px 5px rgba(0,0,0,.2); transition:width .2s ease,background .2s ease; }
 .promo-dot.active { width:20px; background:#fff; }
 @media (prefers-reduced-motion: reduce) { .promo-slide { transition:none; } }
+
+/* Calm, readable upload prompt */
+.upload-copy { align-self:center; min-width:0; }
+.upload-copy .upload-message {
+  margin:0;
+  color:#625d70;
+  font-size:13px;
+  font-weight:450;
+  line-height:1.45;
+  letter-spacing:-.12px;
+}
+.upload-card { align-items:center; }
