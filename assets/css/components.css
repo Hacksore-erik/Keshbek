@@ -361,3 +361,26 @@
   .review-dialog.manual-entry .recognized-row { grid-template-columns:28px minmax(0,1fr) 58px 26px; gap:3px 5px; padding:5px; }
   .review-dialog.manual-entry .recognized-row .recognized-category { font-size:12px; }
 }
+
+
+/* Quick list entry */
+.quick-entry-toggle {
+  display:flex; align-items:center; justify-content:space-between; width:100%;
+  min-height:40px; margin:0 0 8px; padding:0 12px;
+  border:1px solid #e8def8; border-radius:12px; background:#f8f4ff;
+  color:#7042c4; font-size:12px; font-weight:800; text-align:left;
+}
+.quick-entry-toggle span { font-size:18px; line-height:1; }
+.quick-entry-panel {
+  display:grid; gap:8px; margin:0 0 10px; padding:11px;
+  border:1px solid #e8def8; border-radius:14px; background:#fbf9ff;
+}
+.quick-entry-panel[hidden] { display:none !important; }
+.quick-entry-panel p { margin:0; color:var(--muted); font-size:11px; }
+.quick-entry-panel textarea {
+  width:100%; min-height:92px; resize:vertical; padding:10px 11px;
+  border:1px solid #e4daf5; border-radius:11px; background:#fff;
+  color:var(--ink); font:inherit; font-size:13px; line-height:1.5;
+}
+.quick-entry-panel textarea:focus { outline:2px solid rgba(113,65,205,.2); }
+.quick-entry-panel .secondary-button { text-align:center; }
