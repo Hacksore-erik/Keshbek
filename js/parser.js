@@ -1,5 +1,5 @@
 import { parseAlfaOffers } from "./alfa-parser.js?v=beta-1.5";
-import { parseTBankOffers } from "./tbank-parser.js?v=beta-1.13";
+import { parseTBankOffers, looksLikeTBankScreen } from "./tbank-parser.js?v=beta-1.14";
 
 const BANK_PATTERNS = [
   ["Т-Банк", /т-?банк|t-?bank|тинькофф/i],
@@ -122,26 +122,23 @@ function parseTextFallback(text) {
 
 export function parseOffers(input) {
   const text = typeof input === "string" ? input : input?.text || "";
-  const bank = detectBank(text);
-  const looksLikeTBankScreen =
-    /повышенный\s+кэшбэк|добавьте\s+путешествие|кэшбэк\s+до\s+5\s*%|условия\s+программ\s+лояльности/i.test(text);
+  const detectedBank = detectBank(text);
+  const isTBank = detectedBank === "Т-Банк" || looksLikeTBankScreen(input);
+
+  if (input && typeof input === "object" && isTBank) {
+    // T-Bank is a closed parsing route: never send its screen to generic fallback.
+    return { bank: "Т-Банк", offers: parseTBankOffers(input) };
+  }
 
   if (input && typeof input === "object") {
-    const tbank = parseTBankOffers(input);
-    if (tbank.length && (bank === "Т-Банк" || looksLikeTBankScreen || tbank.length >= 3)) {
-      return { bank: "Т-Банк", offers: tbank };
-    }
-    // Never pass a recognizable T-Bank cashback screen to generic OCR fallback:
-    // it can mistake the promotional 5% banner for a cashback category.
-    if (bank === "Т-Банк" || looksLikeTBankScreen) return { bank: "Т-Банк", offers: [] };
-
     const alfa = parseAlfaOffers(input);
-    if (alfa.length) return { bank, offers: alfa };
+    if (alfa.length) return { bank: detectedBank, offers: alfa };
   }
+
   const spatial = input && typeof input === "object" ? parseByColumns(input) : [];
   const offers = spatial.length ? spatial : parseTextFallback(text);
   const unique = offers.filter((item, index, array) =>
     array.findIndex(other => other.category.toLowerCase() === item.category.toLowerCase() && other.rate === item.rate) === index
   );
-  return { bank, offers: unique };
+  return { bank: detectedBank, offers: unique };
 }
