@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Инициализация Cashbackus</title>
+<style>
+body{font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;max-width:560px;margin:40px auto;padding:0 18px;color:#24202b;background:#faf8fc}
+main{background:white;border:1px solid #e8e1ed;border-radius:18px;padding:24px}
+input,button{box-sizing:border-box;width:100%;padding:14px;border-radius:10px;font:inherit;margin-top:10px}
+input{border:1px solid #cfc5d8}button{border:0;background:#7137a8;color:white;font-weight:650}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:18px}
+small{color:#665d6d}
+</style>
+</head>
+<body><main>
+<h2>Инициализация базы Cashbackus</h2>
+<p>Однократно создаёт начальную схему в YDB.</p>
+<label for="token">BOOTSTRAP_TOKEN</label>
+<input id="token" type="password" autocomplete="off" placeholder="Вставь свой токен">
+<button id="run">Инициализировать базу</button>
+<div id="result" role="status"></div>
+<small>Токен не сохраняется на странице и отправляется только на API Cashbackus.</small>
+</main>
+<script>
+const API="https://bbagobeclastjo861ctv.containers.yandexcloud.net/internal/initialize";
+document.getElementById("run").addEventListener("click",async()=>{
+ const token=document.getElementById("token").value.trim();
+ const out=document.getElementById("result");
+ if(!token){out.textContent="Введи токен.";return;}
+ const button=document.getElementById("run");button.disabled=true;out.textContent="Выполняю запрос…";
+ try{
+  const response=await fetch(API,{method:"POST",headers:{"Authorization":"Bearer "+token}});
+  const body=await response.text();
+  out.textContent="HTTP "+response.status+"\n"+body;
+  if(response.ok) document.getElementById("token").value="";
+ }catch(e){out.textContent="Ошибка запроса: "+e.message;}
+ finally{button.disabled=false;}
+});
+</script></body></html>
