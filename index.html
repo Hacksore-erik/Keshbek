@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#f7f4ff">
   <meta name="description" content="Кэшбекус — все банковские предложения в одном месте">
   <title>Кэшбекус</title>
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.4">
-  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.4">
-  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.4">
-  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.4">
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.5">
+  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.5">
+  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.5">
+  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.5">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Кэшбекус">
-        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.4</span>
+        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.5</span>
       </a>
       <button class="icon-button" id="profileButton" aria-label="Профиль">Э</button>
     </header>
@@ -76,6 +76,7 @@
       <p class="dialog-hint" id="recognitionStatus">Подготовка изображения…</p>
       <label class="field-label" for="bankSelect">Банк</label>
       <select id="bankSelect" class="field"><option>Альфа-Банк</option><option>Т-Банк</option><option>Сбербанк</option><option>ВТБ</option><option>Другой</option></select>
+      <p class="field-label categories-label">Категории</p>
       <div id="recognizedRows" class="recognized-rows"></div>
       <button type="button" class="secondary-button" id="addRowButton">+ Добавить категорию</button>
       <button type="button" class="primary-button full-button" id="saveOffersButton">Сохранить предложения</button>
@@ -83,6 +84,6 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./js/app.js?v=beta-1.4"></script>
+  <script type="module" src="./js/app.js?v=beta-1.5"></script>
 </body>
 </html>
