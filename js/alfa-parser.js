@@ -54,7 +54,7 @@ export function parseAlfaOffers(input) {
         const line = lines[j];
         if (RATE.test(line.text)) break;
         if (line.top - previousBottom > 170) break;
-        const value = clean(line.text.replace(/^[✓✔☑]+|[✓✔☑]+$/g, ""));
+        const value = clean(line.text.replace(/^[✓✔☑]+|[✓✔☑]+$/g, "").replace(/^[\\/|\\s]*\\d{1,2}(?:[.,]\\d+)?\\s*/, "").replace(/^[\\/|:—–-]+/, ""));
         previousBottom = line.bottom;
         if (!value || /^(на покупки|от\s+\d|до\s+\d|зарплатным|награда|за игру|только с|alfa only|включая)\b/i.test(value)) {
           if (value) conditions.push(value);
