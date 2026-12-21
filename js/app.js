@@ -2,7 +2,7 @@ import { BANKS } from "./config.js";
 import { loadState, saveState } from "./storage.js";
 import { recognizeImage } from "./ocr.js";
 import { parseOffers } from "./parser.js";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.4";
 
 const state = loadState();
 let activeFilter = "Все";
@@ -75,9 +75,9 @@ $("#saveOffersButton").addEventListener("click", () => {
   const bank = $("#bankSelect").value;
   const rows = [...$("#recognizedRows").querySelectorAll(".recognized-row")];
   const clean = rows.map(row => ({
-    category: row.children[0].value.trim(),
-    rate: Number(row.children[1].value),
-    condition: row.children[2].value.trim(),
+    category: row.querySelector(".recognized-category").value.trim(),
+    rate: Number(row.querySelector(".recognized-rate").value),
+    condition: row.querySelector(".recognized-condition").value.trim(),
     bank,
     period: "",
     limit: ""
