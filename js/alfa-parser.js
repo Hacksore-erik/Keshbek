@@ -1,5 +1,15 @@
 const RATE = /(\d{1,2}(?:[.,]\d{1,2})?)\s*%/;
-const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\s+/g, " ").trim();
+const clean = value => String(value || "")
+  .replace(/[•·]/g, " ")
+  .replace(/[✓✔☑]/g, " ")
+  .replace(/\s+/g, " ")
+  .trim();
+
+const isCondition = value =>
+  /^(?:на покупки|от\s*\d|до\s*\d|при покупке|при оплате|включая|кроме|только|для карт|по карте|за покупки)\b/i.test(value);
+
+const isInterfaceText = value =>
+  /^(?:действует для карт|подробнее о категориях|выбранные категории|главный|платежи|выгода|история|чаты|профиль)$/i.test(value);
 
 // Alfa's selected-category screen uses two vertical card columns.
 // Each rate is paired only with text in the same column and before the next rate.
@@ -16,7 +26,7 @@ export function parseAlfaOffers(input) {
     const centerX = (box.x0 + box.x1) / 2;
     const centerY = (box.y0 + box.y1) / 2;
     columns[centerX < width / 2 ? 0 : 1].push({
-      text: clean(word.text), top: box.y0, bottom: box.y1, centerY
+      text: clean(word.text), left: box.x0, top: box.y0, bottom: box.y1, centerY
     });
   }
 
@@ -36,7 +46,7 @@ export function parseAlfaOffers(input) {
       group.centerY = group.words.reduce((sum, item) => sum + item.centerY, 0) / group.words.length;
     }
     const lines = groups.map(group => ({
-      text: clean(group.words.sort((a, b) => a.top - b.top).map(word => word.text).join(" ")),
+      text: clean(group.words.sort((a, b) => a.left - b.left).map(word => word.text).join(" ")),
       top: Math.min(...group.words.map(word => word.top)),
       bottom: Math.max(...group.words.map(word => word.bottom))
     })).sort((a, b) => a.top - b.top);
@@ -54,13 +64,14 @@ export function parseAlfaOffers(input) {
         const line = lines[j];
         if (RATE.test(line.text)) break;
         if (line.top - previousBottom > 170) break;
-        const value = clean(line.text.replace(/^[✓✔☑]+|[✓✔☑]+$/g, "").replace(/^[\\/|\\s]*\\d{1,2}(?:[.,]\\d+)?\\s*/, "").replace(/^[\\/|:—–-]+/, ""));
+        const value = clean(line.text.replace(/^[|:—–-]+|[|:—–-]+$/g, ""));
         previousBottom = line.bottom;
-        if (!value || /^(на покупки|от\s+\d|до\s+\d|зарплатным|награда|за игру|только с|alfa only|включая)\b/i.test(value)) {
-          if (value) conditions.push(value);
+        if (!value || value.length < 2 || isInterfaceText(value)) continue;
+        if (isCondition(value)) {
+          conditions.push(value);
           continue;
         }
-        if (!category && value.length >= 2 && value.length <= 55) category = value;
+        if (!category && value.length <= 55) category = value;
         else if (category && value.length <= 100) conditions.push(value);
       }
       if (category) {
