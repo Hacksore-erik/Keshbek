@@ -18,22 +18,44 @@ export function renderOffers(offers, filter = "Все", category = "Все") {
 }
 export function renderCategories(offers, active, onSelect) {
   const root = $("#selectedCategories");
-  const grouped = [...new Set(offers.map(item => item.category).filter(Boolean))].sort((a,b) => a.localeCompare(b, "ru"));
+  const grouped = [...new Set(offers.map(item => item.category).filter(Boolean))]
+    .map(category => {
+      const matches = offers.filter(item => item.category === category);
+      const best = Math.max(...matches.map(item => Number(item.rate) || 0));
+      return { category, matches, best };
+    })
+    .sort((a, b) => b.best - a.best || a.category.localeCompare(b.category, "ru"));
+
   if (!grouped.length) {
     root.innerHTML = '<div class="empty-state category-empty">Здесь появятся категории, которые вы добавите из банковских предложений.</div>';
     return;
   }
-  root.innerHTML = grouped.map(category => {
-    const matches = offers.filter(item => item.category === category);
-    const best = Math.max(...matches.map(item => Number(item.rate) || 0));
+  root.innerHTML = grouped.map(({category, matches, best}) => {
     const selected = category === active;
+    const icon = categoryIcon(category);
     return `<button class="selected-category ${selected ? "active" : ""}" data-category="${escapeHtml(category)}" aria-pressed="${selected}">
+      <span class="category-icon" aria-hidden="true">${icon}</span>
       <span class="category-name">${escapeHtml(category)}</span>
+      <strong class="category-best">до ${best}%</strong>
       <span class="category-meta">${matches.length} ${matches.length === 1 ? "предложение" : "предложения"}</span>
-      <strong class="category-best">${best}%</strong>
     </button>`;
   }).join("");
   root.querySelectorAll("button").forEach(button => button.addEventListener("click", () => onSelect(button.dataset.category)));
+}
+function categoryIcon(category) {
+  const value = String(category).toLowerCase();
+  if (/продукт|пятероч|магазин|супермаркет/.test(value)) return "🛒";
+  if (/кафе|ресторан|фастфуд|еда/.test(value)) return "🍔";
+  if (/такси/.test(value)) return "🚕";
+  if (/транспорт|путешеств|авиа/.test(value)) return "✈️";
+  if (/цвет/.test(value)) return "💐";
+  if (/книг/.test(value)) return "📚";
+  if (/аптек|здоров/.test(value)) return "💊";
+  if (/одежд|обув/.test(value)) return "👟";
+  if (/ювелир|украшен/.test(value)) return "💎";
+  if (/дом|ремонт/.test(value)) return "🏠";
+  if (/связь|интернет/.test(value)) return "📱";
+  return "✦";
 }
 export function renderFilters(banks, active, onSelect) {
   const root = $("#bankFilters");
