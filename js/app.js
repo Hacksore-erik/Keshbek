@@ -41,10 +41,10 @@ $("#screenshotInput").addEventListener("change", async event => {
     for (let index = 0; index < files.length; index++) {
       $("#recognitionStatus").textContent = `Распознаём изображение ${index + 1} из ${files.length}…`;
       try {
-        const text = await recognizeImage(files[index], progress => {
+        const result = await recognizeImage(files[index], progress => {
           $("#recognitionStatus").textContent = `Изображение ${index + 1} из ${files.length}: ${progress}%`;
         });
-        const parsed = parseOffers(text);
+        const parsed = parseOffers(result);
         if (parsed.bank !== "Другой") detectedBanks.add(parsed.bank);
         pendingOffers.push(...parsed.offers);
       } catch (error) {
