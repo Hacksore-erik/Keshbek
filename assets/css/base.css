@@ -6,7 +6,7 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 .app-shell { max-width: var(--content-width); min-height: 100vh; margin: 0 auto; padding: 0 22px 110px; }
 .topbar { height: 60px; display:flex; align-items:center; justify-content:space-between; }
-.brand { display:flex; align-items:center; gap:9px; font-size:19px; font-weight:800; letter-spacing:-.7px; }
+.brand { display:flex; align-items:center; font-size:21px; font-weight:850; letter-spacing:-.8px; }
 .brand-mark { display:grid; place-items:center; width:36px; height:36px; border-radius:13px; color:white; background:linear-gradient(145deg,#ed43b8 0%,#a12bea 55%,#6e35df 100%); font-size:23px; font-weight:900; box-shadow:0 5px 13px rgba(153,54,213,.24); }
 .brand-plus { color:var(--purple); }
 .welcome-row { display:flex; align-items:center; justify-content:space-between; padding:2px 0 10px; }
@@ -30,4 +30,13 @@ h3 { margin:0 0 6px; font-size:17px; }
 }
 @media (max-width:380px) {
   .welcome-mascot { width:64px; height:64px; flex-basis:64px; }
+}
+
+.brand-name {
+  display:inline-block;
+  background:linear-gradient(100deg,#7547d8 0%,#a43bd1 48%,#ed55a9 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
 }
