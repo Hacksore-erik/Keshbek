@@ -100,7 +100,8 @@
       <div class="add-method-heading"><h2>Добавить категории</h2><button class="icon-button close-button" id="closeAddMethod" aria-label="Закрыть">×</button></div>
       <p>Выберите, как добавить банковские предложения.</p>
       <button class="add-method-option" id="addByScreenshot"><span>▧</span><span><strong>По скриншоту</strong><small>Распознаем категории автоматически</small></span><b>›</b></button>
-      <button class="add-method-option" id="addManually"><span>✎</span><span><strong>Вручную</strong><small>Укажите категорию и процент кэшбэка</small></span><b>›</b></button>
+      <button class="add-method-option" id="addManually"><span>✎</span><span><strong>Вручную</strong><small>Добавьте категории по одной</small></span><b>›</b></button>
+      <button class="add-method-option" id="addQuickEntry"><span>☷</span><span><strong>Быстрый ввод</strong><small>Вставьте сразу список категорий</small></span><b>›</b></button>
     </div>
   </dialog>
   <section class="app-page entry-page" id="reviewDialog" hidden>
@@ -110,21 +111,29 @@
       <label class="field-label" for="bankSelect">Банк</label>
       <select id="bankSelect" class="field"><option>Альфа-Банк</option><option>Т-Банк</option><option>Сбербанк</option><option>ВТБ</option><option>Другой</option></select>
       <div class="categories-toolbar"><span class="field-label">Категории</span><span class="recognized-count" id="recognizedCount">Заполнено: 0 из 0</span></div>
-      <button type="button" class="quick-entry-toggle" id="quickEntryToggle">⌁ Быстрый ввод списком <span>＋</span></button>
-      <section class="quick-entry-panel" id="quickEntryPanel" hidden>
-        <p><strong>Вставь категории построчно.</strong> Процент обязательно указывай со знаком %.</p>
-        <div class="quick-entry-examples">
-          <span>Пятёрочка — 4% — от 1 000 ₽</span>
-          <span>За все покупки — 1%</span>
-          <span>Животные — 5%</span>
-        </div>
-        <textarea id="quickEntryText" rows="4" placeholder="Название — 5%&#10;Другая категория — 3%"></textarea>
-        <button type="button" class="secondary-button" id="quickEntryApply">Разобрать список</button>
-      </section>
       <div id="recognizedRows" class="recognized-rows"></div>
       <button type="button" class="secondary-button" id="addRowButton">+ Добавить категорию</button>
       <button type="button" class="primary-button full-button" id="saveOffersButton">Сохранить предложения</button>
       <p class="small-note">Категория и процент обязательны. Условие можно не заполнять.</p>
+    </div>
+  </section>
+  <section class="app-page entry-page quick-entry-page" id="quickEntryPage" hidden>
+    <div class="entry-page-inner">
+      <div class="entry-page-top"><button class="entry-back" type="button" id="closeQuickEntry" aria-label="Назад">‹</button><div><p class="eyebrow">ДОБАВЛЕНИЕ СПИСКОМ</p><h1>Быстрый ввод</h1></div><span class="entry-top-spacer"></span></div>
+      <p class="dialog-hint">Добавь сразу несколько категорий. Каждая категория — с новой строки.</p>
+      <label class="field-label" for="quickBankSelect">Банк</label>
+      <select id="quickBankSelect" class="field"><option>Альфа-Банк</option><option>Т-Банк</option><option>Сбербанк</option><option>ВТБ</option><option>Другой</option></select>
+      <label class="field-label" for="quickEntryText">Список категорий</label>
+      <div class="quick-entry-examples">
+        <strong>Пример заполнения</strong>
+        <span>Пятёрочка — 4% — от 1 000 ₽</span>
+        <span>За все покупки — 1%</span>
+        <span>Животные — 5%</span>
+      </div>
+      <textarea class="quick-entry-textarea" id="quickEntryText" rows="7" placeholder="Вставь сюда свой список…"></textarea>
+      <p class="quick-entry-format">Формат: <strong>Категория — процент% — условие</strong>. Условие можно не указывать.</p>
+      <button type="button" class="primary-button full-button quick-entry-submit" id="quickEntryApply">Разобрать список</button>
+      <button type="button" class="secondary-button quick-entry-clear" id="quickEntryClear">Очистить</button>
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
