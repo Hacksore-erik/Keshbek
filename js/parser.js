@@ -1,4 +1,4 @@
-import { parseAlfaOffers } from "./alfa-parser.js";
+import { parseAlfaOffers } from "./alfa-parser.js?v=beta-1.5";
 
 const BANK_PATTERNS = [
   ["Т-Банк", /т-?банк|тинькофф/i],
