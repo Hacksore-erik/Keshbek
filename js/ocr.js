@@ -1,38 +1,88 @@
 import { OCR_LANGUAGE, MAX_IMAGE_SIZE_MB } from "./config.js";
 
-let libraryPromise;
+const CDN_SOURCES = [
+  "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+  "https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js"
+];
 
-function loadOcrLibrary() {
-  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+let libraryPromise;
+let workerPromise;
+
+function loadScript(url) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const timeout = window.setTimeout(() => {
+      script.remove();
+      reject(new Error("Тайм-аут загрузки OCR"));
+    }, 15000);
+    script.src = url;
+    script.async = true;
+    script.onload = () => {
+      window.clearTimeout(timeout);
+      if (window.Tesseract) resolve(window.Tesseract);
+      else reject(new Error("Скрипт загружен, но API OCR не найден"));
+    };
+    script.onerror = () => {
+      window.clearTimeout(timeout);
+      script.remove();
+      reject(new Error("CDN недоступен: " + new URL(url).hostname));
+    };
+    document.head.append(script);
+  });
+}
+
+async function loadOcrLibrary() {
+  if (window.Tesseract) return window.Tesseract;
   if (!libraryPromise) {
-    libraryPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-      script.async = true;
-      script.onload = () => window.Tesseract
-        ? resolve(window.Tesseract)
-        : reject(new Error("OCR-библиотека загрузилась некорректно."));
-      script.onerror = () => {
-        libraryPromise = null;
-        reject(new Error("Не удалось загрузить OCR-библиотеку. Проверьте интернет."));
-      };
-      document.head.append(script);
-    });
+    libraryPromise = (async () => {
+      const errors = [];
+      for (const url of CDN_SOURCES) {
+        try {
+          return await loadScript(url);
+        } catch (error) {
+          errors.push(error.message);
+        }
+      }
+      libraryPromise = null;
+      throw new Error("Не удалось загрузить OCR с двух источников. " + errors.join("; "));
+    })();
   }
   return libraryPromise;
+}
+
+async function getWorker(onProgress) {
+  if (!workerPromise) {
+    workerPromise = (async () => {
+      const Tesseract = await loadOcrLibrary();
+      return Tesseract.createWorker(OCR_LANGUAGE, 1, {
+        logger: message => {
+          if (message.status === "recognizing text") {
+            onProgress(Math.round((message.progress || 0) * 100));
+          }
+        },
+        workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+        langPath: "https://tessdata.projectnaptha.com/4.0.0",
+        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1"
+      });
+    })().catch(error => {
+      workerPromise = null;
+      throw error;
+    });
+  }
+  return workerPromise;
 }
 
 export async function recognizeImage(file, onProgress = () => {}) {
   if (!file || !file.type?.startsWith("image/")) throw new Error("Выберите изображение.");
   if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) throw new Error("Файл больше 12 МБ.");
 
-  const Tesseract = await loadOcrLibrary();
-  const result = await Tesseract.recognize(file, OCR_LANGUAGE, {
-    logger: message => {
-      if (message.status === "recognizing text") {
-        onProgress(Math.round((message.progress || 0) * 100));
-      }
-    }
-  });
-  return result.data?.text || "";
+  try {
+    const worker = await getWorker(onProgress);
+    const result = await worker.recognize(file);
+    return result.data?.text || "";
+  } catch (error) {
+    console.error("OCR error:", error);
+    throw new Error("Ошибка OCR: " + (error?.message || "неизвестная ошибка") +
+      ". Проверьте подключение к CDN и повторите попытку.");
+  }
 }
