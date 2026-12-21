@@ -36,7 +36,10 @@ export async function initializeSchema() {
     .filter(Boolean);
 
   for (const statement of statements) {
-    await client(statement);
+    // Recreate a standards-compliant template strings array for trusted migration SQL.
+    const template = [statement];
+    template.raw = [statement];
+    await client(template);
   }
 }
 
