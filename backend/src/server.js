@@ -6,7 +6,7 @@ import {
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
-import { checkDatabase, closeDatabase, initializeSchema, upsertYandexUser } from "./database.js";
+import { checkDatabase, closeDatabase, initializeSchema, upsertYandexUser, getUserState, saveUserState } from "./database.js";
 
 const app = express();
 const port = Number(process.env.PORT || 8080);
@@ -232,11 +232,39 @@ app.post("/auth/logout", (_req, res) => {
   res.status(200).json({ ok: true });
 });
 
-app.use("/api", (_req, res) => {
-  res.status(501).json({
-    error: "user_api_not_implemented",
-    message: "Авторизация подключена; пользовательские операции будут добавлены следующим этапом.",
-  });
+function requireSession(req, res, next) {
+  try {
+    const session = readSignedValue(getCookie(req, COOKIE_NAME));
+    if (!session?.sub) return res.status(401).json({ error: "unauthorized" });
+    req.userId = session.sub;
+    next();
+  } catch {
+    return res.status(401).json({ error: "unauthorized" });
+  }
+}
+
+app.get("/api/state", requireSession, async (req, res) => {
+  try {
+    const state = await getUserState(req.userId);
+    res.json({ ok: true, state });
+  } catch (error) {
+    console.error("User state load failed:", error.message);
+    res.status(500).json({ error: "state_load_failed" });
+  }
+});
+
+app.put("/api/state", requireSession, async (req, res) => {
+  try {
+    const state = req.body;
+    if (!state || typeof state !== "object" || Array.isArray(state)) {
+      return res.status(400).json({ error: "invalid_state" });
+    }
+    await saveUserState(req.userId, state);
+    res.json({ ok: true, saved: true });
+  } catch (error) {
+    console.error("User state save failed:", error.message);
+    res.status(500).json({ error: "state_save_failed" });
+  }
 });
 
 app.use((error, _req, res, _next) => {
