@@ -7,23 +7,33 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Кэшбекус">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.69">
-  <link rel="icon" type="image/png" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.69">
+  <link rel="apple-touch-icon" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.70">
+  <link rel="icon" type="image/png" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.70">
   <meta name="description" content="Кэшбекус — все банковские предложения в одном месте">
   <link rel="preload" as="image" href="./assets/images/loading-background.webp" fetchpriority="high">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin>
   <title>Кэшбекус</title>
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.69">
-  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.69">
-  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.69">
-  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.69">
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.70">
+  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.70">
+  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.70">
+  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.70">
 </head>
 <body>
   <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite">
     <div class="loading-screen__progress"><span></span></div>
     <div class="loading-screen__label">Загрузка…</div>
   </div>
+  <section class="auth-welcome" id="authWelcome" hidden aria-labelledby="authWelcomeTitle">
+    <div class="auth-welcome__content">
+      <div class="auth-welcome__brand"><img src="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.70" alt="Кэшбекус"><span>Кэшбекус</span><small>beta 1.70</small></div>
+      <div class="auth-welcome__hero"><div class="auth-welcome__spark">✦</div><h1 id="authWelcomeTitle">Ваш кэшбэк.<br>Всё в одном месте.</h1><p>Собирайте категории разных банков, следите за выгодой и ничего не забывайте.</p></div>
+      <div class="auth-welcome__benefits"><div><span>✦</span><p><strong>Все банки рядом</strong><small>Категории в одном удобном месте</small></p></div><div><span>⌁</span><p><strong>Быстрое добавление</strong><small>По скриншоту или вручную</small></p></div><div><span>♡</span><p><strong>Ваши данные под контролем</strong><small>Аккаунт можно создать позже</small></p></div></div>
+      <button class="auth-yandex-button" id="welcomeYandexButton" type="button"><span class="auth-yandex-mark">Я</span> Войти через Яндекс</button>
+      <button class="auth-skip-button" id="skipAuthButton" type="button">Пока пропустить</button>
+      <p class="auth-welcome__footnote">Можно пользоваться приложением без регистрации. Аккаунт доступен в профиле в любой момент.</p>
+    </div>
+  </section>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Кэшбекус">
@@ -78,10 +88,10 @@
       <h1>Профиль</h1>
       <button class="profile-user-card" id="editProfileButton">
         <span class="profile-avatar">Э</span>
-        <span class="profile-user-copy"><strong>Мой профиль</strong><small>Личные данные и настройки</small></span>
+        <span class="profile-user-copy"><strong id="profileAccountTitle">Создать аккаунт</strong><small id="profileAccountSubtitle">Войти через Яндекс и сохранить свои данные</small></span>
         <span class="profile-chevron">›</span>
       </button>
-      <section class="profile-promo profile-promo-image" aria-label="Кэшбекус — Всё под контролем"><img src="assets/images/banners/profile-banner.png.PNG?v=beta-1.69" alt="Кэшбекус. Всё под контролем. Управляйте банками, категориями и своими предложениями в одном месте."></section>
+      <section class="profile-promo profile-promo-image" aria-label="Кэшбекус — Всё под контролем"><img src="assets/images/banners/profile-banner.png.PNG?v=beta-1.70" alt="Кэшбекус. Всё под контролем. Управляйте банками, категориями и своими предложениями в одном месте."></section>
       <div class="profile-menu">
         <button class="profile-menu-item" data-profile-action="bank-settings"><span class="profile-menu-icon">▣</span><span>Напоминания</span><span class="profile-menu-arrow">›</span></button>
         <button class="profile-menu-item" data-profile-action="categories"><span class="profile-menu-icon">♡</span><span>Избранные категории</span><span class="profile-menu-arrow">›</span></button>
@@ -183,6 +193,6 @@
     <p class="settings-footnote">До подтверждения действующие категории не изменятся.</p>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./js/app.js?v=beta-1.69"></script>
+  <script type="module" src="./js/app.js?v=beta-1.70"></script>
 </body>
 </html>
