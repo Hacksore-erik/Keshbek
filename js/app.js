@@ -2,7 +2,7 @@ import { BANKS } from "./config.js?v=beta-1.7";
 import { loadState, saveState } from "./storage.js?v=beta-1.7";
 import { recognizeImage } from "./ocr.js?v=beta-1.7";
 import { parseOffers } from "./parser.js?v=beta-1.16";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.7";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.19";
 
 const state = loadState();
 let activeFilter = "Все";
@@ -134,7 +134,23 @@ $("#clearHistoryButton").addEventListener("click", () => {
 
 $("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; activeCategory = "Все"; refresh(); });
 $("#resetCategoryButton").addEventListener("click", () => { activeCategory = "Все"; refresh(); });
-$("#profileButton").addEventListener("click", () => showToast("Профиль появится в следующей версии."));
+function setPage(page) {
+  const home = page === "home" || page === "offers";
+  $("main").hidden = !home;
+  $("#historyPage").hidden = page !== "history";
+  $("#profilePage").hidden = page !== "profile";
+  document.querySelectorAll(".nav-item[data-page]").forEach(item => item.classList.toggle("active", item.dataset.page === (page === "offers" ? "home" : page)));
+  if (page === "offers") {
+    $("#offerList").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+document.querySelectorAll(".nav-item[data-page]").forEach(item => item.addEventListener("click", () => setPage(item.dataset.page)));
+$("#profileButton").addEventListener("click", () => setPage("profile"));
+document.querySelectorAll("[data-profile-action]").forEach(item => item.addEventListener("click", () => {
+  const labels = {banks:"Мои банки",categories:"Избранные категории",notifications:"Уведомления",settings:"Настройки",help:"Помощь и поддержка",privacy:"Политика конфиденциальности"};
+  showToast(labels[item.dataset.profileAction] + " — раздел в разработке.");
+}));
+$("#editProfileButton").addEventListener("click", () => showToast("Редактирование профиля появится позже."));
 refresh();
 
 (() => {
