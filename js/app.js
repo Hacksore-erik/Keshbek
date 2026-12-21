@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.70";
-import { loadState, saveState } from "./storage.js?v=beta-1.70";
-import { recognizeImage } from "./ocr.js?v=beta-1.70";
+import { BANKS } from "./config.js?v=beta-1.72";
+import { loadState, saveState } from "./storage.js?v=beta-1.72";
+import { recognizeImage } from "./ocr.js?v=beta-1.72";
 import { parseOffers } from "./parser.js?v=beta-1.36";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.70";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.72";
 
 const state = loadState();
 
@@ -11,12 +11,13 @@ let cloudSyncTimer = null;
 let cloudSyncBusy = false;
 let cloudSyncPending = false;
 const API_BASE = "https://bbagobeclastjo861ctv.containers.yandexcloud.net";
+const AUTH_SESSION_KEY = "cashbackus:session:v1";
 
 async function cloudRequest(path, options = {}) {
   const response = await fetch(API_BASE + path, {
     ...options,
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+    headers: { "Content-Type": "application/json", ...(localStorage.getItem(AUTH_SESSION_KEY) ? { Authorization: `Bearer ${localStorage.getItem(AUTH_SESSION_KEY)}` } : {}), ...(options.headers || {}) }
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "cloud_request_failed");
@@ -99,6 +100,13 @@ function updateAccountCard() {
 }
 function initOptionalAuth() {
   const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const sessionFromRedirect = hashParams.get("session");
+  if (sessionFromRedirect) {
+    localStorage.setItem(AUTH_SESSION_KEY, sessionFromRedirect);
+    localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
+    window.history.replaceState({}, "", window.location.pathname + window.location.search);
+  }
   if (params.get("auth") === "success") {
     localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
     params.delete("auth");
@@ -546,6 +554,7 @@ $("#saveReminderSettings").addEventListener("click", () => {
   const nextState = {...state, reminderSettings:{enabled:$("#remindersEnabled").checked,defaultDay:day,banks}};
   if (!saveState(nextState)) { showToast("Не удалось сохранить настройки."); return; }
   Object.assign(state,nextState);
+  queueCloudSync();
   $("#reminderSettingsPage").hidden = true; $("#profilePage").hidden = false;
   refresh(); showToast("Настройки напоминаний сохранены.");
 });
