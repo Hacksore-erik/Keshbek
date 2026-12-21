@@ -386,8 +386,12 @@ $("#confirmComparison").addEventListener("click", () => {
 });
 
 function openReminderSettings() {
+  $("main").hidden = true;
+  $("#historyPage").hidden = true;
   $("#profilePage").hidden = true;
   $("#reminderSettingsPage").hidden = false;
+  document.body.classList.add("entry-open");
+  window.scrollTo({top:0,left:0,behavior:"instant"});
   $("#remindersEnabled").checked = state.reminderSettings?.enabled !== false;
   $("#defaultReminderDay").value = state.reminderSettings?.defaultDay || 25;
   const banks = [...new Set([...BANKS.filter(bank => bank !== "Все" && bank !== "Другой"), ...state.offers.map(item => item.bank)])];
@@ -401,7 +405,7 @@ function openReminderSettings() {
   }));
 }
 $("#closeReminderSettings").addEventListener("click", () => {
-  $("#reminderSettingsPage").hidden = true; $("#profilePage").hidden = false;
+  $("#reminderSettingsPage").hidden = true; document.body.classList.remove("entry-open"); $("#profilePage").hidden = false;
 });
 $("#saveReminderSettings").addEventListener("click", () => {
   const day = Math.min(28,Math.max(1,Number($("#defaultReminderDay").value)||25));
