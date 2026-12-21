@@ -1,26 +1,26 @@
 const BANK_PATTERNS = [
   ["Т-Банк", /т-?банк|тинькофф/i],
-  ["Альфа-Банк", /альфа|alfa\\s*only/i],
+  ["Альфа-Банк", /альфа|alfa\s*only/i],
   ["Сбербанк", /сбер|спасибо/i],
-  ["ВТБ", /\\bвтб\\b/i]
+  ["ВТБ", /\bвтб\b/i]
 ];
 
 const NON_CATEGORY = [
-  /^выбранные категории$/i, /^на покупки$/i, /^от\\s+\\d/i, /^до\\s+\\d/i,
+  /^выбранные категории$/i, /^на покупки$/i, /^от\s+\d/i, /^до\s+\d/i,
   /^зарплатным( клиентам)?$/i, /^клиентам$/i, /^награда( за игру)?$/i,
-  /^за игру$/i, /^только с\\b/i, /^alfa only$/i,
+  /^за игру$/i, /^только с\b/i, /^alfa only$/i,
   /^главный$|^платежи$|^выгода$|^история$|^чаты$/i,
   /^открыть$|^подробнее$/i
 ];
 
-const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\\s+/g, " ").trim();
-const rateRegex = /(\\d{1,2}(?:[.,]\\d{1,2})?)\\s*%/;
+const clean = value => String(value || "").replace(/[•·]/g, " ").replace(/\s+/g, " ").trim();
+const rateRegex = /(\d{1,2}(?:[.,]\d{1,2})?)\s*%/;
 
 function validCategory(value) {
   const text = clean(value).replace(/^[|:—–-]+|[|:—–-]+$/g, "");
   if (!text || text.length < 2 || text.length > 55) return "";
   if (NON_CATEGORY.some(pattern => pattern.test(text))) return "";
-  if (/^(от|до)\\s*\\d|^(зарплатным|награда|только с)\\b/i.test(text)) return "";
+  if (/^(от|до)\s*\d|^(зарплатным|награда|только с)\b/i.test(text)) return "";
   if (rateRegex.test(text)) return "";
   return text;
 }
@@ -88,7 +88,7 @@ export function parseOffers(input) {
 
   // Text-only fallback for scans without usable word/line coordinates.
   if (!offers.length) {
-    const lines = text.split(/\\r?\\n+/).map(clean).filter(Boolean);
+    const lines = text.split(/\r?\n+/).map(clean).filter(Boolean);
     for (let i = 0; i < lines.length; i++) {
       const match = lines[i].match(rateRegex);
       if (!match) continue;
