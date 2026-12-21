@@ -108,8 +108,16 @@
     <div class="entry-page-inner">
       <div class="entry-page-top"><button class="entry-back" type="button" id="closeEntryPage" aria-label="Назад">‹</button><div><p class="eyebrow" id="reviewEyebrow">РУЧНОЕ ДОБАВЛЕНИЕ</p><h1 id="reviewTitle">Ввести вручную</h1></div><span class="entry-top-spacer"></span></div>
       <p class="dialog-hint" id="recognitionStatus">Подготовка изображения…</p>
-      <label class="field-label" for="bankSelect">Банк</label>
-      <select id="bankSelect" class="field"><option>Альфа-Банк</option><option>Т-Банк</option><option>Сбербанк</option><option>ВТБ</option><option>Другой</option></select>
+      <div class="entry-section-label">Банк</div>
+      <div class="bank-picker" data-target="bankSelect" role="group" aria-label="Выберите банк">
+  <button type="button" class="bank-choice" data-bank="Альфа-Банк"><span class="bank-logo bank-logo-alfa">А</span><span>Альфа</span></button>
+  <button type="button" class="bank-choice" data-bank="Т-Банк"><span class="bank-logo bank-logo-t">Т</span><span>Т-Банк</span></button>
+  <button type="button" class="bank-choice" data-bank="Сбербанк"><span class="bank-logo bank-logo-sber">✓</span><span>Сбер</span></button>
+  <button type="button" class="bank-choice" data-bank="ВТБ"><span class="bank-logo bank-logo-vtb">В</span><span>ВТБ</span></button>
+  <button type="button" class="bank-choice" data-bank="Другой"><span class="bank-logo bank-logo-other">•••</span><span>Другой</span></button>
+</div>
+      <label class="field-label bank-native-label" for="bankSelect">Банк</label>
+      <select id="bankSelect" class="field bank-select-native"><option>Альфа-Банк</option><option>Т-Банк</option><option>Сбербанк</option><option>ВТБ</option><option>Другой</option></select>
       <div class="categories-toolbar"><span class="field-label">Категории</span><span class="recognized-count" id="recognizedCount">Заполнено: 0 из 0</span></div>
       <div id="recognizedRows" class="recognized-rows"></div>
       <button type="button" class="secondary-button" id="addRowButton">+ Добавить категорию</button>
@@ -121,8 +129,16 @@
     <div class="entry-page-inner">
       <div class="entry-page-top"><button class="entry-back" type="button" id="closeQuickEntry" aria-label="Назад">‹</button><div><p class="eyebrow">ДОБАВЛЕНИЕ СПИСКОМ</p><h1>Быстрый ввод</h1></div><span class="entry-top-spacer"></span></div>
       <p class="dialog-hint">Добавь сразу несколько категорий. Каждая категория — с новой строки.</p>
-      <label class="field-label" for="quickBankSelect">Банк</label>
-      <select id="quickBankSelect" class="field"><option>Альфа-Банк</option><option>Т-Банк</option><option>Сбербанк</option><option>ВТБ</option><option>Другой</option></select>
+      <div class="entry-section-label">Банк</div>
+      <div class="bank-picker" data-target="quickBankSelect" role="group" aria-label="Выберите банк">
+  <button type="button" class="bank-choice" data-bank="Альфа-Банк"><span class="bank-logo bank-logo-alfa">А</span><span>Альфа</span></button>
+  <button type="button" class="bank-choice" data-bank="Т-Банк"><span class="bank-logo bank-logo-t">Т</span><span>Т-Банк</span></button>
+  <button type="button" class="bank-choice" data-bank="Сбербанк"><span class="bank-logo bank-logo-sber">✓</span><span>Сбер</span></button>
+  <button type="button" class="bank-choice" data-bank="ВТБ"><span class="bank-logo bank-logo-vtb">В</span><span>ВТБ</span></button>
+  <button type="button" class="bank-choice" data-bank="Другой"><span class="bank-logo bank-logo-other">•••</span><span>Другой</span></button>
+</div>
+      <label class="field-label bank-native-label" for="quickBankSelect">Банк</label>
+      <select id="quickBankSelect" class="field bank-select-native"><option>Альфа-Банк</option><option>Т-Банк</option><option>Сбербанк</option><option>ВТБ</option><option>Другой</option></select>
       <label class="field-label" for="quickEntryText">Список категорий</label>
       <div class="quick-entry-examples">
         <strong>Пример заполнения</strong>
