@@ -384,3 +384,8 @@
 }
 .quick-entry-panel textarea:focus { outline:2px solid rgba(113,65,205,.2); }
 .quick-entry-panel .secondary-button { text-align:center; }
+
+
+.quick-entry-examples { display:grid; gap:4px; padding:8px 10px; border-radius:10px; background:#f2ecff; color:#655779; font-size:11px; line-height:1.45; }
+.quick-entry-panel p strong { color:#49366c; }
+.quick-entry-panel textarea { min-height:104px; }
