@@ -112,9 +112,14 @@
       <div class="categories-toolbar"><span class="field-label">Категории</span><span class="recognized-count" id="recognizedCount">Заполнено: 0 из 0</span></div>
       <button type="button" class="quick-entry-toggle" id="quickEntryToggle">⌁ Быстрый ввод списком <span>＋</span></button>
       <section class="quick-entry-panel" id="quickEntryPanel" hidden>
-        <p>Одна категория на строку. Например:</p>
-        <textarea id="quickEntryText" rows="4" placeholder="Пятёрочка — 4% — от 1 000 ₽&#10;За все покупки — 1%&#10;Животные — 5%"></textarea>
-        <button type="button" class="secondary-button" id="quickEntryApply">Добавить из списка</button>
+        <p><strong>Вставь категории построчно.</strong> Процент обязательно указывай со знаком %.</p>
+        <div class="quick-entry-examples">
+          <span>Пятёрочка — 4% — от 1 000 ₽</span>
+          <span>За все покупки — 1%</span>
+          <span>Животные — 5%</span>
+        </div>
+        <textarea id="quickEntryText" rows="4" placeholder="Название — 5%&#10;Другая категория — 3%"></textarea>
+        <button type="button" class="secondary-button" id="quickEntryApply">Разобрать список</button>
       </section>
       <div id="recognizedRows" class="recognized-rows"></div>
       <button type="button" class="secondary-button" id="addRowButton">+ Добавить категорию</button>
