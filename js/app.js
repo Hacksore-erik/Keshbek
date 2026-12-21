@@ -334,12 +334,8 @@ function setPage(page) {
 document.querySelectorAll(".nav-item[data-page]").forEach(item => item.addEventListener("click", () => setPage(item.dataset.page)));
 $("#profileButton").addEventListener("click", () => setPage("profile"));
 document.querySelectorAll("[data-profile-action]").forEach(item => item.addEventListener("click", () => {
-  if (item.dataset.profileAction === "settings" || item.dataset.profileAction === "notifications") {
-    openReminderSettings();
-    return;
-  }
   if (item.dataset.profileAction === "bank-settings") {
-    showToast("Настройка банков — уточним доступные параметры.");
+    openReminderSettings();
     return;
   }
   const labels = {banks:"Мои банки",categories:"Избранные категории",help:"Помощь и поддержка",privacy:"Политика конфиденциальности"};
