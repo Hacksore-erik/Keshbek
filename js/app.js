@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.7";
-import { loadState, saveState } from "./storage.js?v=beta-1.7";
-import { recognizeImage } from "./ocr.js?v=beta-1.7";
+import { BANKS } from "./config.js?v=beta-1.63";
+import { loadState, saveState } from "./storage.js?v=beta-1.63";
+import { recognizeImage } from "./ocr.js?v=beta-1.63";
 import { parseOffers } from "./parser.js?v=beta-1.36";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.43";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.63";
 
 const state = loadState();
 
@@ -13,12 +13,47 @@ let activeFilter = "Все";
 let activeCategory = "Все";
 let pendingOffers = [];
 let isRecognizing = false;
+let updateMode = false;
+let updateTargetBank = "";
+let pendingComparison = null;
+
+function monthKey(date = new Date()) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`; }
+function getReminderDay(bank) {
+  const custom = state.reminderSettings?.banks?.[bank];
+  return custom?.enabled && Number(custom.day) >= 1 ? Number(custom.day) : Number(state.reminderSettings?.defaultDay) || 25;
+}
+function bankNeedsRefresh(bank, date = new Date()) {
+  if (!state.reminderSettings?.enabled) return false;
+  const lastPeriod = state.bankUpdatedPeriods?.[bank];
+  const due = date.getDate() >= getReminderDay(bank);
+  return due && lastPeriod !== monthKey(date);
+}
+function renderUpdateReminder() {
+  const root = $("#refreshReminder");
+  const banks = [...new Set(state.offers.map(item => item.bank).filter(Boolean))];
+  const dueBanks = banks.filter(bank => bankNeedsRefresh(bank));
+  if (!dueBanks.length) { root.hidden = true; root.innerHTML = ""; return; }
+  root.hidden = false;
+  root.innerHTML = `<div class="refresh-reminder__top"><span class="refresh-reminder__tag">ПОРА ОБНОВИТЬ</span><span class="refresh-reminder__spark">✦</span></div>
+    <strong>Пора обновить кэшбэк!</strong>
+    <p>Проверьте, не появились ли новые предложения банков.</p>
+    <div class="refresh-reminder__banks">${dueBanks.map(bank => `<button type="button" class="refresh-bank-button" data-refresh-bank="${escapeAttribute(bank)}"><span>${escapeHtml(bank)}</span><b>Обновить <span aria-hidden="true">→</span></b></button>`).join("")}</div>`;
+  root.querySelectorAll("[data-refresh-bank]").forEach(button => button.addEventListener("click", () => {
+    updateMode = true;
+    updateTargetBank = button.dataset.refreshBank;
+    $("#addMethodDialog").hidden = false;
+    document.body.classList.add("entry-open");
+    window.scrollTo(0,0);
+  }));
+}
+function escapeAttribute(value) { return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
 
 function refresh() {
   renderCategories(state.offers, activeCategory, category => { activeCategory = activeCategory === category ? "Все" : category; refresh(); });
   renderOffers(state.offers, activeFilter, activeCategory);
   renderFilters(BANKS, activeFilter, bank => { activeFilter = bank; refresh(); });
   renderHistory(state.history);
+  renderUpdateReminder();
 }
 
 function openAddMethod() { $("#addMethodDialog").hidden = false; document.body.classList.add("entry-open"); window.scrollTo(0, 0); }
@@ -69,7 +104,7 @@ $("#addManually").addEventListener("click", () => {
   $("#reviewEyebrow").textContent = "РУЧНОЕ ДОБАВЛЕНИЕ";
   $("#reviewTitle").textContent = "Ручной ввод";
   $("#saveOffersButton").textContent = "Сохранить";
-  $("#bankSelect").value = "Другой"; $("#otherBankName").value = ""; syncBankPicker("bankSelect");
+  $("#bankSelect").value = updateMode && updateTargetBank ? updateTargetBank : "Другой"; $("#otherBankName").value = ""; syncBankPicker("bankSelect");
   $("#recognitionStatus").textContent = "Выберите банк, укажите категорию и процент. Условие можно пропустить.";
   renderReviewRows([]);
   $("#reviewDialog").hidden = false; document.body.classList.add("entry-open"); window.scrollTo(0, 0);
@@ -114,7 +149,11 @@ $("#screenshotInput").addEventListener("change", async event => {
     pendingOffers = pendingOffers.filter((item, index, array) =>
       array.findIndex(other => other.category.toLowerCase() === item.category.toLowerCase() && other.rate === item.rate) === index
     );
-    $("#bankSelect").value = detectedBanks.size === 1 ? [...detectedBanks][0] : "Другой";
+    $("#bankSelect").value = detectedBanks.size === 1 ? [...detectedBanks][0] : (updateMode && updateTargetBank ? updateTargetBank : "Другой");
+    if (updateMode && updateTargetBank && detectedBanks.size === 1 && [...detectedBanks][0] !== updateTargetBank) {
+      $("#recognitionStatus").textContent = `На скриншоте найден ${[...detectedBanks][0]}. Для обновления выберите банк ${updateTargetBank}.`;
+    }
+    syncBankPicker("bankSelect");
     const message = pendingOffers.length
       ? `Найдено категорий: ${pendingOffers.length}. Проверьте результат.`
       : "Категории не распознаны уверенно. Добавьте их вручную.";
@@ -134,7 +173,7 @@ $("#addRowButton").addEventListener("click", () => addReviewRow($("#recognizedRo
 
 $("#addQuickEntry").addEventListener("click", () => {
   $("#addMethodDialog").hidden = true;
-  $("#quickBankSelect").value = "Другой"; $("#quickOtherBankName").value = ""; syncBankPicker("quickBankSelect");
+  $("#quickBankSelect").value = updateMode && updateTargetBank ? updateTargetBank : "Другой"; $("#quickOtherBankName").value = ""; syncBankPicker("quickBankSelect");
   $("#quickEntryText").value = "";
   $("#quickEntryPage").hidden = false;
   document.body.classList.add("entry-open");
@@ -217,7 +256,20 @@ $("#saveOffersButton").addEventListener("click", () => {
     return;
   }
 
+  if (updateMode) {
+    if (updateTargetBank && bank !== updateTargetBank) {
+      showToast(`Выберите банк ${updateTargetBank} для обновления.`);
+      return;
+    }
+    pendingComparison = { bank, offers: clean };
+    renderComparison();
+    $("#reviewDialog").hidden = true;
+    $("#comparePage").hidden = false;
+    return;
+  }
+
   const nextState = {
+    ...state,
     offers: state.offers.map(item => ({ ...item })),
     history: state.history.slice()
   };
@@ -248,7 +300,7 @@ $("#saveOffersButton").addEventListener("click", () => {
 });
 
 $("#clearHistoryButton").addEventListener("click", () => {
-  const nextState = { offers: state.offers, history: [] };
+  const nextState = { ...state, offers: state.offers, history: [] };
   if (!saveState(nextState)) {
     showToast("Не удалось очистить историю.");
     return;
@@ -274,10 +326,89 @@ function setPage(page) {
 document.querySelectorAll(".nav-item[data-page]").forEach(item => item.addEventListener("click", () => setPage(item.dataset.page)));
 $("#profileButton").addEventListener("click", () => setPage("profile"));
 document.querySelectorAll("[data-profile-action]").forEach(item => item.addEventListener("click", () => {
-  const labels = {banks:"Мои банки",categories:"Избранные категории",notifications:"Уведомления",settings:"Настройки",help:"Помощь и поддержка",privacy:"Политика конфиденциальности"};
-  showToast(labels[item.dataset.profileAction] + " — раздел в разработке.");
+  if (item.dataset.profileAction === "settings" || item.dataset.profileAction === "notifications") {
+    openReminderSettings();
+    return;
+  }
+  const labels = {banks:"Мои банки",categories:"Избранные категории",help:"Помощь и поддержка",privacy:"Политика конфиденциальности"};
+  showToast((labels[item.dataset.profileAction] || "Раздел") + " — раздел в разработке.");
 }));
 $("#editProfileButton").addEventListener("click", () => showToast("Редактирование профиля появится позже."));
+
+function renderComparison() {
+  if (!pendingComparison) return;
+  const {bank, offers} = pendingComparison;
+  const old = state.offers.filter(item => item.bank === bank);
+  const oldByName = new Map(old.map(item => [item.category.toLowerCase(), item]));
+  const newByName = new Map(offers.map(item => [item.category.toLowerCase(), item]));
+  const rows = [];
+  offers.forEach(item => {
+    const previous = oldByName.get(item.category.toLowerCase());
+    const status = !previous ? "Новая категория" : Number(previous.rate) === Number(item.rate) ? "Без изменений" : `${previous.rate}% → ${item.rate}%`;
+    const kind = !previous ? "new" : Number(previous.rate) === Number(item.rate) ? "same" : "changed";
+    rows.push({name:item.category, rate:`${item.rate}%`, status, kind});
+  });
+  old.forEach(item => {
+    if (!newByName.has(item.category.toLowerCase())) rows.push({name:item.category, rate:"—", status:"Больше не предлагается", kind:"removed"});
+  });
+  const changed = rows.filter(row => row.kind !== "same").length;
+  $("#compareIntro").textContent = `${bank}: найдено ${offers.length} новых категорий. Изменений: ${changed}. Проверьте результат перед заменой.`;
+  $("#comparisonRows").innerHTML = rows.map(row => `<div class="comparison-row"><div><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.status)}</small></div><b class="comparison-rate ${row.kind}">${escapeHtml(row.rate)}</b></div>`).join("") || '<div class="empty-state">Нет категорий для сравнения.</div>';
+}
+$("#cancelComparison").addEventListener("click", () => {
+  $("#comparePage").hidden = true;
+  $("#reviewDialog").hidden = false;
+});
+$("#confirmComparison").addEventListener("click", () => {
+  if (!pendingComparison) return;
+  const now = new Date().toISOString();
+  const {bank, offers} = pendingComparison;
+  const nextState = {
+    ...state,
+    offers: [...state.offers.filter(item => item.bank !== bank), ...offers.map(item => ({...item, updatedAt:now}))],
+    history: [{label:`Обновлены категории: ${bank} · ${offers.length}`,date:now}, ...state.history].slice(0,30),
+    bankUpdatedPeriods: {...(state.bankUpdatedPeriods || {}), [bank]:monthKey()}
+  };
+  if (!saveState(nextState)) { showToast("Не удалось сохранить обновление."); return; }
+  Object.assign(state,nextState);
+  pendingComparison = null; updateMode = false; updateTargetBank = "";
+  $("#comparePage").hidden = true; document.body.classList.remove("entry-open");
+  activeFilter = "Все"; activeCategory = "Все"; refresh();
+  showToast("Кэшбэк обновлён. Старые предложения сохранены в истории.");
+});
+
+function openReminderSettings() {
+  $("#profilePage").hidden = true;
+  $("#reminderSettingsPage").hidden = false;
+  $("#remindersEnabled").checked = state.reminderSettings?.enabled !== false;
+  $("#defaultReminderDay").value = state.reminderSettings?.defaultDay || 25;
+  const banks = [...new Set([...BANKS.filter(bank => bank !== "Все" && bank !== "Другой"), ...state.offers.map(item => item.bank)])];
+  $("#bankReminderSettings").innerHTML = banks.map(bank => {
+    const custom = state.reminderSettings?.banks?.[bank];
+    return `<label class="bank-reminder-setting"><span><strong>${escapeHtml(bank)}</strong><small>Своя дата напоминания</small></span><input aria-label="Дата напоминания для ${escapeAttribute(bank)}" type="number" min="1" max="28" data-bank-reminder="${escapeAttribute(bank)}" placeholder="Общая" value="${custom?.enabled ? Number(custom.day) : ""}"><button type="button" class="bank-reminder-reset" data-reset-bank="${escapeAttribute(bank)}">Общая</button></label>`;
+  }).join("");
+  $("#bankReminderSettings").querySelectorAll("[data-reset-bank]").forEach(button => button.addEventListener("click", () => {
+    const input = $("#bankReminderSettings").querySelector(`[data-bank-reminder="${CSS.escape(button.dataset.resetBank)}"]`);
+    if (input) input.value = "";
+  }));
+}
+$("#closeReminderSettings").addEventListener("click", () => {
+  $("#reminderSettingsPage").hidden = true; $("#profilePage").hidden = false;
+});
+$("#saveReminderSettings").addEventListener("click", () => {
+  const day = Math.min(28,Math.max(1,Number($("#defaultReminderDay").value)||25));
+  const banks = {};
+  $("#bankReminderSettings").querySelectorAll("[data-bank-reminder]").forEach(input => {
+    const value = Number(input.value);
+    if (value >= 1 && value <= 28) banks[input.dataset.bankReminder] = {enabled:true,day:value};
+  });
+  const nextState = {...state, reminderSettings:{enabled:$("#remindersEnabled").checked,defaultDay:day,banks}};
+  if (!saveState(nextState)) { showToast("Не удалось сохранить настройки."); return; }
+  Object.assign(state,nextState);
+  $("#reminderSettingsPage").hidden = true; $("#profilePage").hidden = false;
+  refresh(); showToast("Настройки напоминаний сохранены.");
+});
+
 refresh();
 
 // Hide splash only after local data has been read and the first UI render has painted.
