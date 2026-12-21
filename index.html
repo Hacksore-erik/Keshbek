@@ -7,22 +7,22 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Кэшбекус">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.18">
-  <link rel="icon" type="image/png" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.18">
+  <link rel="apple-touch-icon" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.19">
+  <link rel="icon" type="image/png" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.19">
   <meta name="description" content="Кэшбекус — все банковские предложения в одном месте">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin>
   <title>Кэшбекус</title>
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.18">
-  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.18">
-  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.18">
-  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.18">
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.19">
+  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.19">
+  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.19">
+  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.19">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Кэшбекус">
-        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.18</span>
+        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.19</span>
       </a>
       <button class="icon-button" id="profileButton" aria-label="Профиль">Э</button>
     </header>
@@ -65,16 +65,38 @@
         <button class="primary-button" id="openUploadButton">Распознать кэшбек</button>
         <input id="screenshotInput" type="file" accept="image/*" multiple hidden>
       </section>
-      <section class="section-heading history-heading">
-        <div><h2>История</h2></div>
-        <button class="text-button" id="clearHistoryButton">Очистить</button>
-      </section>
-      <section id="historyList" class="history-list"></section>
     </main>
+    <section class="app-page" id="historyPage" hidden>
+      <div class="page-title-row"><h1>История</h1><button class="text-button" id="clearHistoryButton">Очистить</button></div>
+      <section id="historyList" class="history-list"></section>
+    </section>
+    <section class="app-page profile-page" id="profilePage" hidden>
+      <h1>Профиль</h1>
+      <button class="profile-user-card" id="editProfileButton">
+        <span class="profile-avatar">Э</span>
+        <span class="profile-user-copy"><strong>Мой профиль</strong><small>Личные данные и настройки</small></span>
+        <span class="profile-chevron">›</span>
+      </button>
+      <section class="profile-promo">
+        <span class="profile-promo-kicker">✦ Кэшбекус</span>
+        <h2>Всё под контролем</h2>
+        <p>Управляйте банками, категориями и своими предложениями в одном месте.</p>
+      </section>
+      <div class="profile-menu">
+        <button class="profile-menu-item" data-profile-action="banks"><span class="profile-menu-icon">▣</span><span>Мои банки</span><span class="profile-menu-arrow">›</span></button>
+        <button class="profile-menu-item" data-profile-action="categories"><span class="profile-menu-icon">♡</span><span>Избранные категории</span><span class="profile-menu-arrow">›</span></button>
+        <button class="profile-menu-item" data-profile-action="notifications"><span class="profile-menu-icon">♧</span><span>Уведомления</span><span class="profile-menu-arrow">›</span></button>
+        <button class="profile-menu-item" data-profile-action="settings"><span class="profile-menu-icon">⚙</span><span>Настройки</span><span class="profile-menu-arrow">›</span></button>
+        <button class="profile-menu-item" data-profile-action="help"><span class="profile-menu-icon">?</span><span>Помощь и поддержка</span><span class="profile-menu-arrow">›</span></button>
+        <button class="profile-menu-item" data-profile-action="privacy"><span class="profile-menu-icon">◇</span><span>Политика конфиденциальности</span><span class="profile-menu-arrow">›</span></button>
+      </div>
+      <div class="profile-version">Кэшбекус <span>beta 1.19</span></div>
+    </section>
     <nav class="bottom-nav" aria-label="Основная навигация">
-      <a class="nav-item active" href="#top"><span>⌂</span>Главная</a>
-      <a class="nav-item" href="#offerList"><span>▦</span>Категории</a>
-      <a class="nav-item" href="#historyList"><span>◷</span>История</a>
+      <button class="nav-item active" data-page="home"><span>⌂</span>Главная</button>
+      <button class="nav-item" data-page="offers"><span>▦</span>Категории</button>
+      <button class="nav-item" data-page="history"><span>◷</span>История</button>
+      <button class="nav-item" data-page="profile"><span>♙</span>Профиль</button>
     </nav>
   </div>
   <dialog class="review-dialog" id="reviewDialog">
@@ -91,6 +113,6 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./js/app.js?v=beta-1.18"></script>
+  <script type="module" src="./js/app.js?v=beta-1.19"></script>
 </body>
 </html>
