@@ -2,7 +2,7 @@ import { BANKS } from "./config.js";
 import { loadState, saveState } from "./storage.js";
 import { recognizeImage } from "./ocr.js";
 import { parseOffers } from "./parser.js";
-import { $, showToast, renderOffers, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js";
 
 const state = loadState();
 let activeFilter = "Все";
