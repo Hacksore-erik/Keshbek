@@ -388,7 +388,7 @@ function openReminderSettings() {
   const banks = [...new Set([...BANKS.filter(bank => bank !== "Все" && bank !== "Другой"), ...state.offers.map(item => item.bank)])];
   $("#bankReminderSettings").innerHTML = banks.map(bank => {
     const custom = state.reminderSettings?.banks?.[bank];
-    return `<label class="bank-reminder-setting"><span><strong>${escapeHtml(bank)}</strong><small>Своя дата напоминания</small></span><input aria-label="Дата напоминания для ${escapeAttribute(bank)}" type="number" min="1" max="28" data-bank-reminder="${escapeAttribute(bank)}" placeholder="Общая" value="${custom?.enabled ? Number(custom.day) : ""}"><button type="button" class="bank-reminder-reset" data-reset-bank="${escapeAttribute(bank)}">Общая</button></label>`;
+    return `<div class="bank-reminder-setting"><span><strong>${escapeHtml(bank)}</strong><small>Своя дата напоминания</small></span><input aria-label="Дата напоминания для ${escapeAttribute(bank)}" type="number" min="1" max="28" data-bank-reminder="${escapeAttribute(bank)}" placeholder="Общая" value="${custom?.enabled ? Number(custom.day) : ""}"><button type="button" class="bank-reminder-reset" data-reset-bank="${escapeAttribute(bank)}">Общая</button></div>`;
   }).join("");
   $("#bankReminderSettings").querySelectorAll("[data-reset-bank]").forEach(button => button.addEventListener("click", () => {
     const input = $("#bankReminderSettings").querySelector(`[data-bank-reminder="${CSS.escape(button.dataset.resetBank)}"]`);
