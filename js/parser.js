@@ -1,5 +1,5 @@
 import { parseAlfaOffers } from "./alfa-parser.js?v=beta-1.5";
-import { parseTBankOffers } from "./tbank-parser.js?v=beta-1.10";
+import { parseTBankOffers } from "./tbank-parser.js?v=beta-1.13";
 
 const BANK_PATTERNS = [
   ["Т-Банк", /т-?банк|t-?bank|тинькофф/i],
@@ -123,6 +123,7 @@ function parseTextFallback(text) {
 export function parseOffers(input) {
   const text = typeof input === "string" ? input : input?.text || "";
   const bank = detectBank(text);
+  const looksLikeTBankScreen = /повышенный\\s+кэшбэк|добавьте\\s+путешествие|кэшбэк\\s+до\\s+5\\s*%|условия\\s+программ\\s+лояльности/i.test(text);
   // Use the two-column card parser whenever word coordinates are available.
   // Bank detection is independent: many bank screens do not contain the bank name.
   if (input && typeof input === "object") {
