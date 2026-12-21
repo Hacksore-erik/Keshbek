@@ -1,7 +1,8 @@
 import { parseAlfaOffers } from "./alfa-parser.js?v=beta-1.5";
+import { parseTBankOffers } from "./tbank-parser.js?v=beta-1.10";
 
 const BANK_PATTERNS = [
-  ["Т-Банк", /т-?банк|тинькофф/i],
+  ["Т-Банк", /т-?банк|t-?bank|тинькофф/i],
   ["Альфа-Банк", /альфа|alfa\s*only/i],
   ["Сбербанк", /сбер|спасибо/i],
   ["ВТБ", /\bвтб\b/i]
@@ -125,6 +126,10 @@ export function parseOffers(input) {
   // Use the two-column card parser whenever word coordinates are available.
   // Bank detection is independent: many bank screens do not contain the bank name.
   if (input && typeof input === "object") {
+    if (bank === "Т-Банк") {
+      const tbank = parseTBankOffers(input);
+      if (tbank.length) return { bank, offers: tbank };
+    }
     const alfa = parseAlfaOffers(input);
     if (alfa.length) return { bank, offers: alfa };
   }
