@@ -56,9 +56,9 @@ function refresh() {
   renderUpdateReminder();
 }
 
-function openAddMethod() { $("#addMethodDialog").hidden = false; document.body.classList.add("entry-open"); window.scrollTo(0, 0); }
+function openAddMethod() { updateMode = false; updateTargetBank = ""; $("#addMethodDialog").hidden = false; document.body.classList.add("entry-open"); window.scrollTo(0, 0); }
 $("#navAddButton").addEventListener("click", openAddMethod);
-$("#closeAddMethod").addEventListener("click", () => { $("#addMethodDialog").hidden = true; document.body.classList.remove("entry-open"); });
+$("#closeAddMethod").addEventListener("click", () => { $("#addMethodDialog").hidden = true; document.body.classList.remove("entry-open"); updateMode = false; updateTargetBank = ""; });
 $("#addByScreenshot").addEventListener("click", () => {
   if (!isRecognizing) $("#screenshotInput").click();
 });
@@ -366,7 +366,7 @@ $("#confirmComparison").addEventListener("click", () => {
   const nextState = {
     ...state,
     offers: [...state.offers.filter(item => item.bank !== bank), ...offers.map(item => ({...item, updatedAt:now}))],
-    history: [{label:`Обновлены категории: ${bank} · ${offers.length}`,date:now}, ...state.history].slice(0,30),
+    history: [{label:`Обновлены категории: ${bank} · ${offers.length}`,date:now,offers:state.offers.filter(item => item.bank === bank).map(item => ({...item}))}, ...state.history].slice(0,30),
     bankUpdatedPeriods: {...(state.bankUpdatedPeriods || {}), [bank]:monthKey()}
   };
   if (!saveState(nextState)) { showToast("Не удалось сохранить обновление."); return; }
