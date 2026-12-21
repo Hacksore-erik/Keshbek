@@ -82,7 +82,7 @@ export async function recognizeImage(file, onProgress = () => {}) {
   try {
     const worker = await getWorker(onProgress);
     const result = await worker.recognize(file);
-    return { text: result.data?.text || "", lines: (result.data?.lines || []).map(line => ({ text: line.text || "", bbox: line.bbox || null })) };
+    return { text: result.data?.text || "", width: result.data?.width || 0, height: result.data?.height || 0, words: (result.data?.words || []).filter(word => word.text && word.bbox).map(word => ({ text: word.text, bbox: word.bbox })) };
   } catch (error) {
     console.error("OCR error:", error);
     throw new Error("Ошибка OCR: " + (error?.message || "неизвестная ошибка") +
