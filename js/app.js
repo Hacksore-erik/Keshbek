@@ -6,6 +6,76 @@ import { $, showToast, renderOffers, renderCategories, renderFilters, renderHist
 
 const state = loadState();
 
+let cloudSyncReady = false;
+let cloudSyncTimer = null;
+let cloudSyncBusy = false;
+let cloudSyncPending = false;
+const API_BASE = "https://bbagobeclastjo861ctv.containers.yandexcloud.net";
+
+async function cloudRequest(path, options = {}) {
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    credentials: "include",
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "cloud_request_failed");
+  return data;
+}
+
+async function syncStateNow() {
+  if (!cloudSyncReady || cloudSyncBusy) { cloudSyncPending = true; return; }
+  cloudSyncBusy = true;
+  cloudSyncPending = false;
+  try {
+    await cloudRequest("/api/state", { method: "PUT", body: JSON.stringify(state) });
+  } catch (error) {
+    console.warn("Облачная синхронизация не выполнена:", error.message);
+    showToast("Не удалось синхронизировать данные. Проверьте вход.");
+  } finally {
+    cloudSyncBusy = false;
+    if (cloudSyncPending) syncStateNow();
+  }
+}
+
+function queueCloudSync() {
+  if (!cloudSyncReady) return;
+  cloudSyncPending = true;
+  window.clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = window.setTimeout(syncStateNow, 500);
+}
+
+async function initializeCloudAccount() {
+  try {
+    const me = await cloudRequest("/auth/me", { headers: {} });
+    if (!me.authenticated) return;
+    const remote = await cloudRequest("/api/state", { headers: {} });
+    if (remote.state && typeof remote.state === "object") {
+      const localHasData = state.offers.length || state.history.length;
+      const remoteHasData = Array.isArray(remote.state.offers) && remote.state.offers.length;
+      if (remoteHasData || !localHasData) {
+        const normalized = remote.state;
+        Object.assign(state, {
+          offers: Array.isArray(normalized.offers) ? normalized.offers : [],
+          history: Array.isArray(normalized.history) ? normalized.history : [],
+          reminderSettings: normalized.reminderSettings || state.reminderSettings,
+          bankUpdatedPeriods: normalized.bankUpdatedPeriods || {}
+        });
+      }
+    }
+    cloudSyncReady = true;
+    localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
+    updateAccountCard();
+    refresh();
+    await syncStateNow();
+    showToast("Данные аккаунта синхронизированы.");
+  } catch (error) {
+    console.warn("Не удалось подключить облачный аккаунт:", error.message);
+    showToast("Вход подтверждён, но облако пока недоступно.");
+  }
+}
+
+
 const API_BASE = "https://bbagobeclastjo861ctv.containers.yandexcloud.net";
 const AUTH_CHOICE_KEY = "cashbackus:auth-choice:v1";
 function openYandexLogin() {
@@ -431,6 +501,7 @@ $("#confirmComparison").addEventListener("click", () => {
   };
   if (!saveState(nextState)) { showToast("Не удалось сохранить обновление."); return; }
   Object.assign(state,nextState);
+  queueCloudSync();
   pendingComparison = null; updateMode = false; updateTargetBank = "";
   $("#comparePage").hidden = true; document.body.classList.remove("entry-open");
   activeFilter = "Все"; activeCategory = "Все"; refresh();
@@ -481,6 +552,9 @@ $("#saveReminderSettings").addEventListener("click", () => {
 
 refresh();
 initOptionalAuth();
+if (new URLSearchParams(window.location.search).get("auth") === "success" || localStorage.getItem(AUTH_CHOICE_KEY) === "yandex") {
+  initializeCloudAccount();
+}
 
 // Hide splash only after local data has been read and the first UI render has painted.
 requestAnimationFrame(() => requestAnimationFrame(() => {
