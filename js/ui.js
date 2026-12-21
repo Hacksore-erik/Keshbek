@@ -69,15 +69,38 @@ export function renderReviewRows(offers) {
   const root = $("#recognizedRows");
   root.innerHTML = "";
   (offers.length ? offers : [{category:"",rate:"",condition:""}]).forEach(item => addReviewRow(root, item));
+  updateReviewCount();
 }
 export function addReviewRow(root, item = {category:"",rate:"",condition:""}) {
-  const row = document.createElement("div"); row.className = "recognized-row";
-  row.innerHTML = '<input class="recognized-category" aria-label="Категория" placeholder="Категория"><input class="recognized-rate" aria-label="Процент" type="number" min="0" max="100" step="0.1" placeholder="%"><button class="recognized-delete" type="button" aria-label="Удалить">×</button><input class="recognized-condition" aria-label="Условие" placeholder="Условие или ограничение — необязательно">';
+  const row = document.createElement("article");
+  row.className = "recognized-row";
+  const icon = categoryIcon(item.category || "");
+  row.innerHTML = `
+    <span class="recognized-icon" aria-hidden="true">${icon}</span>
+    <input class="recognized-category" aria-label="Категория" placeholder="Название категории">
+    <input class="recognized-rate" aria-label="Процент кэшбэка" type="number" min="0" max="100" step="0.1" placeholder="%" inputmode="decimal">
+    <button class="recognized-delete" type="button" aria-label="Удалить категорию">×</button>
+    <input class="recognized-condition" aria-label="Условие или ограничение" placeholder="Условие или ограничение — необязательно">
+  `;
   row.querySelector(".recognized-category").value = item.category || "";
   row.querySelector(".recognized-rate").value = item.rate ?? "";
   row.querySelector(".recognized-condition").value = item.condition || "";
-  row.querySelector(".recognized-delete").addEventListener("click", () => row.remove());
+  row.querySelector(".recognized-category").addEventListener("input", event => {
+    row.querySelector(".recognized-icon").textContent = categoryIcon(event.target.value);
+  });
+  row.querySelector(".recognized-delete").addEventListener("click", () => {
+    row.remove();
+    updateReviewCount();
+  });
   root.append(row);
+  updateReviewCount();
+}
+function updateReviewCount() {
+  const rows = [...$("#recognizedRows").querySelectorAll(".recognized-row")];
+  const valid = rows.filter(row => row.querySelector(".recognized-category").value.trim() &&
+    Number(row.querySelector(".recognized-rate").value) > 0);
+  const counter = $("#recognizedCount");
+  if (counter) counter.textContent = `Совпадение: ${valid.length} из ${rows.length}`;
 }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
 function bankStyle(bank) {
