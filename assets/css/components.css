@@ -915,3 +915,43 @@ body.entry-open .bottom-nav { display:none; }
 }
 .auth-status--on { color:#087a42; background:#e5f7ed; }
 .auth-status--off { color:#bd2635; background:#ffebed; }
+
+
+/* Global notifications: fixed at the top so they never hide below the page. */
+.toast {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
+  bottom: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  z-index: 99999 !important;
+  width: min( calc(100vw - 28px), 440px ) !important;
+  min-height: 54px;
+  padding: 15px 18px !important;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 18px !important;
+  background: #302544 !important;
+  color: #fff !important;
+  box-shadow: 0 12px 36px rgba(34, 20, 54, .24) !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  font-weight: 650 !important;
+  text-align: left !important;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -16px) !important;
+  transition: opacity .22s ease, transform .22s ease, visibility .22s ease !important;
+}
+.toast.visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate(-50%, 0) !important;
+}
+.toast.toast--success { background: #176b4a !important; }
+.toast.toast--error { background: #a92f4b !important; }
+.toast.toast--info { background: #302544 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none !important; }
+}
