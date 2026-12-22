@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.87";
-import { loadState, saveState } from "./storage.js?v=beta-1.87";
-import { recognizeImage } from "./ocr.js?v=beta-1.87";
+import { BANKS } from "./config.js?v=beta-1.88";
+import { loadState, saveState } from "./storage.js?v=beta-1.88";
+import { recognizeImage } from "./ocr.js?v=beta-1.88";
 import { parseOffers } from "./parser.js?v=beta-1.36";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.87";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.88";
 
 const state = loadState();
 
@@ -32,9 +32,24 @@ window.addEventListener("cashbackus:toast", event => {
 });
 window.addEventListener("error", event => recordDiagnostic("javascript_error", event.message || "Неизвестная ошибка JavaScript", {file:event.filename ? event.filename.split("/").pop() : "", line:event.lineno || null, column:event.colno || null}));
 window.addEventListener("unhandledrejection", event => recordDiagnostic("unhandled_promise", event.reason?.message || String(event.reason || "Promise rejected")));
+function clearDiagnosticJournal() {
+  const button = $("#clearDiagnosticJournal");
+  if (!button) return;
+  if (!window.confirm("Очистить весь журнал ошибок на этом устройстве?")) return;
+  try {
+    localStorage.removeItem(DIAG_KEY);
+    button.textContent = "Журнал очищен";
+    button.disabled = true;
+    const downloadButton = $("#downloadDiagnosticJournal");
+    if (downloadButton) downloadButton.textContent = "Скачать пустой журнал";
+  } catch {
+    showToast("Не удалось очистить журнал.");
+  }
+}
+
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.87",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.88",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -720,6 +735,7 @@ $("#saveReminderSettings").addEventListener("click", () => {
 // Process the OAuth callback before rendering the main application.
 initOptionalAuth();
 $("#downloadDiagnosticJournal")?.addEventListener("click", downloadDiagnosticJournal);
+$("#clearDiagnosticJournal")?.addEventListener("click", clearDiagnosticJournal);
 $("#runConnectionDiagnostic")?.addEventListener("click", runConnectionDiagnostic);
 // Start session verification before any UI refresh can interrupt startup.
 const authStartup = (new URLSearchParams(window.location.search).get("auth") === "success" || localStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_CHOICE_KEY) === "yandex")
