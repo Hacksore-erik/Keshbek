@@ -107,6 +107,8 @@ function initOptionalAuth() {
   if (sessionFromRedirect) {
     localStorage.setItem(AUTH_SESSION_KEY, sessionFromRedirect);
     localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
+    const welcome = $("#authWelcome");
+    if (welcome) welcome.hidden = true;
     window.history.replaceState({}, "", window.location.pathname + window.location.search);
   }
   if (params.get("auth") === "success") {
