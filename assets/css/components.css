@@ -962,3 +962,5 @@ body.entry-open .bottom-nav { display:none; }
 .diagnostic-card__copy p{margin:6px 0 0;color:#81778e;font-size:12px;line-height:1.45}
 .diagnostic-card .primary-button{width:100%;min-height:46px}
 .diagnostic-card>small{color:#9a91a6;font-size:10px;line-height:1.4}
+
+.auth-status--warning{color:#8a5a08;background:#fff3d6}
