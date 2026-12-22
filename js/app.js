@@ -1,4 +1,4 @@
-import { BANKS } from "./config.js?v=beta-1.88";
+import { BANKS } from "./config.js?v=beta-1.89";
 import { loadState, saveState } from "./storage.js?v=beta-1.88";
 import { recognizeImage } from "./ocr.js?v=beta-1.88";
 import { parseOffers } from "./parser.js?v=beta-1.36";
@@ -49,7 +49,7 @@ function clearDiagnosticJournal() {
 
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.88",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.89",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -60,81 +60,57 @@ async function runConnectionDiagnostic() {
   const output = $("#connectionDiagnosticResult");
   if (!button || !output) return;
   button.disabled = true;
-  output.textContent = "Шаг 1/2: проверяем обычное соединение…";
-  const token = localStorage.getItem(AUTH_SESSION_KEY);
-  const endpoint = API_BASE + "/auth/me";
+  output.textContent = "Проверяем соединение без Authorization и OPTIONS…";
   try {
-    // Simple credentialed GET: no custom headers, so the browser should not preflight it.
-    const simpleResponse = await fetch(endpoint, {
-      method: "GET",
-      mode: "cors",
-      credentials: "include",
-      cache: "no-store"
-    });
-    const simpleData = await simpleResponse.json().catch(() => ({}));
-    recordDiagnostic("cors_simple_get_ok", "Обычный GET получил HTTP-ответ", {
-      endpoint: "/auth/me", status: simpleResponse.status, origin: location.origin
-    });
-    if (simpleResponse.status !== 401 && !(simpleResponse.ok && simpleData.authenticated)) {
-      recordDiagnostic("cors_simple_get_unexpected", "Обычный GET вернул неожиданный статус", {
-        endpoint: "/auth/me", status: simpleResponse.status, origin: location.origin
-      });
-    }
-    output.textContent = "Шаг 1/2 пройден. Проверяем запрос с Authorization (OPTIONS preflight)…";
-    const authResponse = await fetch(endpoint, {
-      method: "GET",
-      mode: "cors",
-      credentials: "include",
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      cache: "no-store"
-    });
-    const authData = await authResponse.json().catch(() => ({}));
-    if (authResponse.status === 401) {
-      recordDiagnostic("cors_preflight_ok_unauthorized", "Запрос с Authorization получил HTTP 401; CORS preflight пройден", {
-        endpoint: "/auth/me", status: 401, origin: location.origin, authorizationHeader: Boolean(token)
-      });
-      output.textContent = "Обе проверки пройдены. CORS и OPTIONS работают; сервер ответил 401 — сессия не подтверждена.";
-    } else if (authResponse.ok && authData.authenticated) {
-      recordDiagnostic("cors_preflight_authenticated", "Запрос с Authorization подтвердил сессию", {
-        endpoint: "/auth/me", status: authResponse.status, origin: location.origin
-      });
-      output.textContent = "Обе проверки пройдены. Связь, CORS и сессия работают.";
+    const result = await cloudRequest("/auth/session", { body: JSON.stringify({ operation: "verify" }) });
+    if (result.authenticated) {
+      recordDiagnostic("cors_simple_post_authenticated", "Сессия подтверждена запросом без preflight", { endpoint: "/auth/session", origin: location.origin });
+      output.textContent = "Соединение и сессия работают. Запрос выполнен без OPTIONS preflight.";
     } else {
-      recordDiagnostic("cors_preflight_http_error", "Запрос с Authorization получил неожиданный HTTP-ответ", {
-        endpoint: "/auth/me", status: authResponse.status, origin: location.origin
-      });
-      output.textContent = `Preflight пройден, но сервер ответил HTTP ${authResponse.status}. Журнал дополнен.`;
+      recordDiagnostic("cors_simple_post_unauthorized", "Сервер доступен, но сессия не подтверждена", { endpoint: "/auth/session", origin: location.origin });
+      output.textContent = "Сервер доступен, но сессия не подтверждена. Войдите через Яндекс заново.";
     }
   } catch (error) {
-    const prior = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
-    const simplePassed = prior.some(entry => entry.type === "cors_simple_get_ok" && entry.time > new Date(Date.now() - 60000).toISOString());
-    recordDiagnostic(simplePassed ? "cors_preflight_failed" : "cors_simple_get_failed", error?.message || "fetch_failed", {
-      endpoint: "/auth/me", apiHost: new URL(API_BASE).host, origin: location.origin,
-      online: navigator.onLine, authorizationHeader: Boolean(token), simpleGetPassed: simplePassed
-    });
-    output.textContent = simplePassed
-      ? "Обычный GET работает, но запрос с Authorization не прошёл. Вероятно, блокируется OPTIONS preflight."
-      : "Не прошёл даже обычный GET без специальных заголовков. Возможна общая CORS или сетевая проблема.";
+    recordDiagnostic("cors_simple_post_failed", error?.message || "fetch_failed", { endpoint: "/auth/session", apiHost: new URL(API_BASE).host, origin: location.origin, online: navigator.onLine });
+    output.textContent = "Не прошёл POST без preflight. Проверьте доступность API и активную backend-ревизию.";
   } finally {
     button.disabled = false;
   }
 }
 
 async function cloudRequest(path, options = {}) {
-  let response;
+  const token = localStorage.getItem(AUTH_SESSION_KEY);
+  let payload = {};
+  if (typeof options.body === "string") {
+    try { payload = JSON.parse(options.body); } catch { payload = {}; }
+  } else if (options.body && typeof options.body === "object") {
+    payload = options.body;
+  }
+  payload = { ...payload, sessionToken: token || "" };
+  const endpoint = path === "/auth/me" ? "/auth/session" : path === "/api/state" && options.method !== "PUT" ? "/api/state/read" : path;
   try {
-    response = await fetch(API_BASE + path, {
-    ...options,
-    credentials: "include",
-    headers: { "Content-Type": "application/json", ...(localStorage.getItem(AUTH_SESSION_KEY) ? { Authorization: `Bearer ${localStorage.getItem(AUTH_SESSION_KEY)}` } : {}), ...(options.headers || {}) }
+    const response = await fetch(API_BASE + endpoint, {
+      method: "POST",
+      mode: "cors",
+      credentials: "include",
+      cache: "no-store",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify(payload)
     });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      recordDiagnostic("api_error", data.error || "cloud_request_failed", { endpoint, status: response.status });
+      throw new Error(data.error || "cloud_request_failed");
+    }
+    return data;
   } catch (error) {
-    recordDiagnostic("network_error", error?.message || "fetch_failed", {endpoint:path, apiHost:new URL(API_BASE).host, origin:location.origin, online:navigator.onLine});
+    if (!(error instanceof Error && error.message !== "Load failed")) {
+      recordDiagnostic("network_error", error?.message || "fetch_failed", { endpoint, apiHost: new URL(API_BASE).host, origin: location.origin, online: navigator.onLine });
+    } else if (/load failed|failed to fetch|networkerror/i.test(String(error.message))) {
+      recordDiagnostic("network_error", error.message, { endpoint, apiHost: new URL(API_BASE).host, origin: location.origin, online: navigator.onLine });
+    }
     throw error;
   }
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) { recordDiagnostic("api_error", data.error || "cloud_request_failed", {endpoint:path,status:response.status}); throw new Error(data.error || "cloud_request_failed"); }
-  return data;
 }
 
 async function syncStateNow() {
@@ -142,7 +118,7 @@ async function syncStateNow() {
   cloudSyncBusy = true;
   cloudSyncPending = false;
   try {
-    const result = await cloudRequest("/api/state", { method: "PUT", body: JSON.stringify(state) });
+    const result = await cloudRequest("/api/state", { body: JSON.stringify(state) });
     if (!result.saved) throw new Error("state_not_confirmed_saved");
     console.info("[cloud] state_saved", {
       offers: state.offers.length,
@@ -169,7 +145,7 @@ async function initializeCloudAccount() {
   authCheckInProgress = true;
   authConnectionIssue = false;
   try {
-    const me = await cloudRequest("/auth/me", { headers: {} });
+    const me = await cloudRequest("/auth/session", { body: JSON.stringify({ operation: "verify" }) });
     if (!me.authenticated) { recordDiagnostic("auth_rejected", "Сервер ответил authenticated=false", {endpoint:"/auth/me",status:200}); throw new Error("not_authenticated"); }
     recordDiagnostic("auth_verified", "Сессия подтверждена сервером", {endpoint:"/auth/me"});
 
@@ -188,7 +164,7 @@ async function initializeCloudAccount() {
     cloudSyncReady = true;
 
     try {
-      const remote = await cloudRequest("/api/state", { headers: {} });
+      const remote = await cloudRequest("/api/state/read", { body: JSON.stringify({ operation: "read" }) });
       if (remote.state && typeof remote.state === "object") {
         Object.assign(state, {
           offers: Array.isArray(remote.state.offers) ? remote.state.offers : [],
