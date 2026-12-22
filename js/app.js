@@ -50,7 +50,6 @@ function queueCloudSync() {
 async function initializeCloudAccount() {
   try {
     const me = await cloudRequest("/auth/me", { headers: {} });
-    if (!me.authenticated) return;
     if (!me.authenticated) throw new Error("not_authenticated");
     setAuthStatus(true);
     const accountUser = me.user || {};
@@ -125,7 +124,7 @@ function updateAccountCard() {
 function initOptionalAuth() {
   const params = new URLSearchParams(window.location.search);
   const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  const sessionFromRedirect = hashParams.get("session");
+  const sessionFromRedirect = hashParams.get("session") || hashParams.get("auth_token");
   if (sessionFromRedirect) {
     localStorage.setItem(AUTH_SESSION_KEY, sessionFromRedirect);
     localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
@@ -599,10 +598,12 @@ $("#saveReminderSettings").addEventListener("click", () => {
 
 // Process the OAuth callback before rendering the main application.
 initOptionalAuth();
-refresh();
-if (new URLSearchParams(window.location.search).get("auth") === "success" || localStorage.getItem(AUTH_CHOICE_KEY) === "yandex") {
-  initializeCloudAccount();
-}
+// Start session verification before any UI refresh can interrupt startup.
+const authStartup = (new URLSearchParams(window.location.search).get("auth") === "success" || localStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_CHOICE_KEY) === "yandex")
+  ? initializeCloudAccount()
+  : Promise.resolve();
+try { refresh(); } catch (error) { console.error("Initial render failed:", error); }
+authStartup.catch(error => console.error("Auth startup failed:", error));
 
 // Hide splash only after local data has been read and the first UI render has painted.
 requestAnimationFrame(() => requestAnimationFrame(() => {
