@@ -45,28 +45,38 @@ for (const value of configuredOrigins) {
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(express.json({ limit: "256kb", strict: true }));
 
+// Handle CORS preflight before parsers/security middleware so OPTIONS is
+// answered immediately and the requested headers are reflected explicitly.
 app.use((req, res, next) => {
   const origin = req.get("origin");
   res.vary("Origin");
   if (origin && allowedOrigins.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
-    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", req.get("access-control-request-headers") || "Authorization, Content-Type");
+    res.setHeader("Access-Control-Allow-Methods", req.get("access-control-request-method") || "GET, POST, PUT, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "600");
+    res.vary("Access-Control-Request-Headers");
+    res.vary("Access-Control-Request-Method");
   }
   if (req.method === "OPTIONS") {
-    if (origin && !allowedOrigins.has(origin)) {
-      console.warn("[cors] preflight_origin_rejected", { origin });
+    if (!origin || !allowedOrigins.has(origin)) {
+      console.warn("[cors] preflight_origin_rejected", { origin: origin || "missing" });
       return res.sendStatus(403);
     }
-    return res.sendStatus(204);
+    console.info("[cors] preflight_accepted", {
+      origin,
+      requestedMethod: req.get("access-control-request-method") || "",
+      requestedHeaders: req.get("access-control-request-headers") || ""
+    });
+    return res.status(204).end();
   }
   next();
 });
+
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(express.json({ limit: "256kb", strict: true }));
 
 function getCookie(req, name) {
   const header = req.headers.cookie || "";
