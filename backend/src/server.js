@@ -6,162 +6,199 @@ import {
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
-import { checkDatabase, closeDatabase, initializeSchema, upsertYandexUser, getUserState, saveUserState } from "./database.js";
+import {
+  checkDatabase,
+  closeDatabase,
+  initializeSchema,
+  upsertYandexUser,
+  getUserState,
+  saveUserState,
+} from "./database.js";
 
 const app = express();
-const port = Number(process.env.PORT || 8080);
-const frontendUrl = process.env.FRONTEND_URL || "https://hacksore-erik.github.io/Keshbek/";
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
+const PORT = Number(process.env.PORT || 8080);
+const FRONTEND_URL = new URL(
+  process.env.FRONTEND_URL || "https://hacksore-erik.github.io/Keshbek/"
+);
+const API_BASE_URL = process.env.API_BASE_URL || "https://bbagobeclastjo861ctv.containers.yandexcloud.net";
+const YANDEX_REDIRECT_URI = process.env.YANDEX_REDIRECT_URI || `${API_BASE_URL}/auth/yandex/callback`;
 const YANDEX_AUTHORIZE_URL = "https://oauth.yandex.ru/authorize";
 const YANDEX_TOKEN_URL = "https://oauth.yandex.ru/token";
-const YANDEX_INFO_URL = "https://login.yandex.ru/info?format=json";
-const YANDEX_REDIRECT_URI = "https://bbagobeclastjo861ctv.containers.yandexcloud.net/auth/yandex/callback";
-const COOKIE_NAME = "cashbackus_session";
-const OAUTH_COOKIE_NAME = "cashbackus_oauth";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
+const YANDEX_PROFILE_URL = "https://login.yandex.ru/info?format=json";
+const SESSION_COOKIE = "cashbackus_session";
+const OAUTH_COOKIE = "cashbackus_oauth";
+const SESSION_TTL = 7 * 24 * 60 * 60;
+const OAUTH_TTL = 10 * 60;
+
+const configuredOrigins = (process.env.ALLOWED_ORIGINS || FRONTEND_URL.origin)
+  .split(",")
+  .map((value) => value.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set(configuredOrigins);
 
 app.disable("x-powered-by");
-app.use(helmet());
-app.use(express.json({ limit: "256kb" }));
+app.set("trust proxy", 1);
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(express.json({ limit: "256kb", strict: true }));
 
 app.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (origin && allowedOrigins.includes(origin)) {
+  const origin = req.get("origin");
+  if (origin && allowedOrigins.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
-    res.setHeader("Vary", "Origin");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+    res.setHeader("Vary", "Origin");
   }
-  if (req.method === "OPTIONS") return res.sendStatus(204);
+  if (req.method === "OPTIONS") {
+    if (origin && !allowedOrigins.has(origin)) return res.sendStatus(403);
+    return res.sendStatus(204);
+  }
   next();
 });
 
 function getCookie(req, name) {
   const header = req.headers.cookie || "";
   for (const part of header.split(";")) {
-    const [key, ...value] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(value.join("="));
+    const index = part.indexOf("=");
+    if (index < 0) continue;
+    if (part.slice(0, index).trim() === name) {
+      try { return decodeURIComponent(part.slice(index + 1).trim()); }
+      catch { return null; }
+    }
   }
   return null;
 }
 
+function getOAuthConfig() {
+  const clientId = process.env.YANDEX_CLIENT_ID;
+  const clientSecret = process.env.YANDEX_CLIENT_SECRET;
+  if (!clientId || !clientSecret || clientSecret.length < 16) {
+    throw new Error("Yandex OAuth credentials are not configured");
+  }
+  return { clientId, clientSecret };
+}
+
+function getSigningSecret() {
+  const secret = process.env.SESSION_SECRET || process.env.YANDEX_CLIENT_SECRET;
+  if (!secret || secret.length < 16) throw new Error("SESSION_SECRET is not configured");
+  return secret;
+}
+
 function sign(value) {
-  const secret = process.env.YANDEX_CLIENT_SECRET;
-  if (!secret || secret.length < 16) throw new Error("YANDEX_CLIENT_SECRET is not configured");
-  const signingKey = createHmac("sha256", secret).update("cashbackus-session-signing-v1").digest();
-  return createHmac("sha256", signingKey).update(value).digest("base64url");
+  return createHmac("sha256", getSigningSecret())
+    .update("cashbackus-session-v2:")
+    .update(value)
+    .digest("base64url");
 }
 
-function makeSignedValue(payload) {
-  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  return encoded + "." + sign(encoded);
+function encodeSigned(payload) {
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${body}.${sign(body)}`;
 }
 
-function readSignedValue(value) {
-  if (!value || typeof value !== "string") return null;
-  const [encoded, signature] = value.split(".");
-  if (!encoded || !signature) return null;
-  const expected = Buffer.from(sign(encoded));
-  const supplied = Buffer.from(signature);
+function decodeSigned(value) {
+  if (typeof value !== "string" || value.length > 8192) return null;
+  const parts = value.split(".");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  let expected;
+  try { expected = Buffer.from(sign(parts[0])); }
+  catch { return null; }
+  const supplied = Buffer.from(parts[1]);
   if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) return null;
   try {
-    const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
-    if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
+    const payload = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+    if (!payload || !Number.isInteger(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) return null;
     return payload;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
-function setCookie(res, name, value, maxAge) {
-  res.append("Set-Cookie", `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=${maxAge}`);
+function setCookie(res, name, value, maxAge, sameSite = "Lax") {
+  res.append("Set-Cookie", `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAge}`);
 }
 
-function clearCookie(res, name) {
-  res.append("Set-Cookie", `${name}=; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=0`);
+function clearCookie(res, name, sameSite = "Lax") {
+  setCookie(res, name, "", 0, sameSite);
 }
 
-function requiredYandexConfig() {
-  const { YANDEX_CLIENT_ID, YANDEX_CLIENT_SECRET } = process.env;
-  if (!YANDEX_CLIENT_ID || !YANDEX_CLIENT_SECRET || YANDEX_CLIENT_SECRET.length < 16) {
-    throw new Error("Yandex OAuth environment variables are not configured");
-  }
-  return { clientId: YANDEX_CLIENT_ID, clientSecret: YANDEX_CLIENT_SECRET };
+function frontendRedirect(params = {}) {
+  const target = new URL(FRONTEND_URL);
+  for (const [key, value] of Object.entries(params)) target.searchParams.set(key, value);
+  return target.toString();
 }
+
+function noStore(res) {
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+}
+
+app.get("/", (_req, res) => res.redirect(302, FRONTEND_URL.toString()));
 
 app.get("/health", (_req, res) => {
+  noStore(res);
   res.status(200).json({ ok: true, service: "cashbackus-api" });
 });
 
 app.get("/ready", async (_req, res) => {
   try {
-    const connected = await checkDatabase();
-    if (!connected) return res.status(503).json({ ok: false, database: "unavailable" });
-    res.status(200).json({ ok: true, database: "connected" });
+    const database = await checkDatabase();
+    noStore(res);
+    res.status(database ? 200 : 503).json({ ok: database, database: database ? "connected" : "unavailable" });
   } catch (error) {
     console.error("Readiness check failed:", error.message);
+    noStore(res);
     res.status(503).json({ ok: false, database: "unavailable" });
-  }
-});
-
-// One-time schema setup. Disabled when BOOTSTRAP_TOKEN is absent.
-app.post("/internal/initialize", async (req, res) => {
-  const expected = process.env.BOOTSTRAP_TOKEN;
-  const supplied = req.get("x-bootstrap-token");
-  if (!expected || !supplied || supplied !== expected) return res.sendStatus(404);
-  try {
-    await initializeSchema();
-    res.status(200).json({ ok: true, schema: "initialized" });
-  } catch (error) {
-    console.error("Schema initialization failed:", error.message);
-    res.status(500).json({ ok: false, error: "schema_initialization_failed" });
   }
 });
 
 app.get("/auth/yandex/start", (_req, res) => {
   try {
-    const { clientId } = requiredYandexConfig();
+    const { clientId } = getOAuthConfig();
     const state = randomBytes(32).toString("base64url");
     const verifier = randomBytes(48).toString("base64url");
     const challenge = createHash("sha256").update(verifier).digest("base64url");
-    const oauthState = makeSignedValue({
+    const pending = encodeSigned({
       state,
       verifier,
-      exp: Math.floor(Date.now() / 1000) + 10 * 60,
+      exp: Math.floor(Date.now() / 1000) + OAUTH_TTL,
     });
-    setCookie(res, OAUTH_COOKIE_NAME, oauthState, 600);
+    setCookie(res, OAUTH_COOKIE, pending, OAUTH_TTL, "Lax");
 
-    const url = new URL(YANDEX_AUTHORIZE_URL);
-    url.searchParams.set("response_type", "code");
-    url.searchParams.set("client_id", clientId);
-    url.searchParams.set("redirect_uri", YANDEX_REDIRECT_URI);
-    url.searchParams.set("scope", "login:info login:email");
-    url.searchParams.set("state", state);
-    url.searchParams.set("code_challenge", challenge);
-    url.searchParams.set("code_challenge_method", "S256");
-    res.redirect(302, url.toString());
+    const authorize = new URL(YANDEX_AUTHORIZE_URL);
+    authorize.searchParams.set("response_type", "code");
+    authorize.searchParams.set("client_id", clientId);
+    authorize.searchParams.set("redirect_uri", YANDEX_REDIRECT_URI);
+    authorize.searchParams.set("scope", "login:info login:email");
+    authorize.searchParams.set("state", state);
+    authorize.searchParams.set("code_challenge", challenge);
+    authorize.searchParams.set("code_challenge_method", "S256");
+    noStore(res);
+    res.redirect(302, authorize.toString());
   } catch (error) {
     console.error("Yandex OAuth start failed:", error.message);
-    res.status(503).json({ error: "oauth_not_configured" });
+    noStore(res);
+    res.redirect(302, frontendRedirect({ auth: "failed" }));
   }
 });
 
 app.get("/auth/yandex/callback", async (req, res) => {
-  const saved = readSignedValue(getCookie(req, OAUTH_COOKIE_NAME));
-  clearCookie(res, OAUTH_COOKIE_NAME);
+  noStore(res);
+  const pending = decodeSigned(getCookie(req, OAUTH_COOKIE));
+  clearCookie(res, OAUTH_COOKIE, "Lax");
 
-  if (req.query.error) return res.redirect(302, frontendUrl + "?auth=denied");
-  if (!saved || typeof req.query.state !== "string" || req.query.state !== saved.state || typeof req.query.code !== "string") {
-    return res.status(400).send("Не удалось подтвердить запрос авторизации. Попробуйте войти ещё раз.");
+  if (req.query.error) return res.redirect(302, frontendRedirect({ auth: "denied" }));
+  if (
+    !pending ||
+    typeof req.query.state !== "string" ||
+    req.query.state !== pending.state ||
+    typeof req.query.code !== "string" ||
+    req.query.code.length > 4096
+  ) {
+    return res.redirect(302, frontendRedirect({ auth: "failed" }));
   }
 
   try {
-    const { clientId, clientSecret } = requiredYandexConfig();
+    const { clientId, clientSecret } = getOAuthConfig();
     const tokenResponse = await fetch(YANDEX_TOKEN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -171,130 +208,130 @@ app.get("/auth/yandex/callback", async (req, res) => {
         client_id: clientId,
         client_secret: clientSecret,
         redirect_uri: YANDEX_REDIRECT_URI,
-        code_verifier: saved.verifier,
+        code_verifier: pending.verifier,
       }),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(15000),
     });
-    const tokenData = await tokenResponse.json();
-    if (!tokenResponse.ok || !tokenData.access_token) {
-      console.error("Yandex token exchange rejected:", tokenData.error || tokenResponse.status);
-      return res.redirect(302, frontendUrl + "?auth=failed");
+    const token = await tokenResponse.json().catch(() => ({}));
+    if (!tokenResponse.ok || typeof token.access_token !== "string") {
+      console.error("Yandex token exchange failed:", token.error || tokenResponse.status);
+      return res.redirect(302, frontendRedirect({ auth: "failed" }));
     }
 
-    const profileResponse = await fetch(YANDEX_INFO_URL, {
-      headers: { Authorization: `OAuth ${tokenData.access_token}` },
-      signal: AbortSignal.timeout(10000),
+    const profileResponse = await fetch(YANDEX_PROFILE_URL, {
+      headers: { Authorization: `OAuth ${token.access_token}` },
+      signal: AbortSignal.timeout(15000),
     });
-    const profile = await profileResponse.json();
+    const profile = await profileResponse.json().catch(() => ({}));
     if (!profileResponse.ok || !profile.id) {
       console.error("Yandex profile request failed:", profileResponse.status);
-      return res.redirect(302, frontendUrl + "?auth=failed");
+      return res.redirect(302, frontendRedirect({ auth: "failed" }));
+    }
+    if (profile.client_id && String(profile.client_id) !== String(clientId)) {
+      console.error("Yandex profile client_id mismatch");
+      return res.redirect(302, frontendRedirect({ auth: "failed" }));
     }
 
     const user = {
       userId: `yandex:${String(profile.id)}`,
       providerSubject: String(profile.id),
-      displayName: profile.display_name || profile.real_name || profile.login || "Пользователь",
-      email: profile.default_email || (Array.isArray(profile.emails) ? profile.emails[0] : null) || null,
+      displayName: String(profile.display_name || profile.real_name || profile.login || "Пользователь").slice(0, 160),
+      email: String(profile.default_email || profile.emails?.[0] || "").slice(0, 254) || null,
     };
     await upsertYandexUser(user);
 
-    const session = makeSignedValue({
+    const session = encodeSigned({
       sub: user.userId,
+      provider: "yandex",
       name: user.displayName,
       email: user.email,
-      exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+      exp: Math.floor(Date.now() / 1000) + SESSION_TTL,
     });
-    setCookie(res, COOKIE_NAME, session, SESSION_TTL_SECONDS);
-    res.redirect(302, frontendUrl + "#session=" + encodeURIComponent(session));
+    setCookie(res, SESSION_COOKIE, session, SESSION_TTL, "None");
+
+    const target = new URL(FRONTEND_URL);
+    target.hash = new URLSearchParams({ session }).toString();
+    res.redirect(302, target.toString());
   } catch (error) {
     console.error("Yandex OAuth callback failed:", error.message);
-    res.redirect(302, frontendUrl + "?auth=failed");
+    res.redirect(302, frontendRedirect({ auth: "failed" }));
   }
 });
 
-function getRequestSession(req) {
-  const authorization = req.headers.authorization || "";
-  const bearer = authorization.startsWith("Bearer ") ? authorization.slice(7) : null;
-  return readSignedValue(bearer || getCookie(req, COOKIE_NAME));
+function getSession(req) {
+  const authorization = req.get("authorization") || "";
+  const bearer = authorization.match(/^Bearer ([A-Za-z0-9._-]{20,8192})$/)?.[1];
+  const session = decodeSigned(bearer || getCookie(req, SESSION_COOKIE));
+  if (!session || session.provider !== "yandex" || typeof session.sub !== "string") return null;
+  return session;
 }
 
-app.get("/auth/me", (req, res) => {
-  try {
-    const session = getRequestSession(req);
-    if (!session?.sub) return res.status(401).json({ authenticated: false });
-    res.json({
-      authenticated: true,
-      user: { id: session.sub, name: session.name, email: session.email },
-    });
-  } catch (error) {
-    console.error("Session check failed:", error.message);
-    res.status(401).json({ authenticated: false });
+function requireSession(req, res, next) {
+  const session = getSession(req);
+  if (!session) {
+    noStore(res);
+    return res.status(401).json({ authenticated: false, error: "unauthorized" });
   }
+  req.user = session;
+  next();
+}
+
+app.get("/auth/me", requireSession, (req, res) => {
+  noStore(res);
+  res.json({
+    authenticated: true,
+    user: { id: req.user.sub, name: req.user.name || "Пользователь", email: req.user.email || "" },
+  });
 });
 
 app.post("/auth/logout", (_req, res) => {
-  clearCookie(res, COOKIE_NAME);
+  noStore(res);
+  clearCookie(res, SESSION_COOKIE, "None");
   res.status(200).json({ ok: true });
 });
 
-function requireSession(req, res, next) {
-  try {
-    const session = getRequestSession(req);
-    if (!session?.sub) return res.status(401).json({ error: "unauthorized" });
-    req.userId = session.sub;
-    next();
-  } catch {
-    return res.status(401).json({ error: "unauthorized" });
-  }
-}
-
 app.get("/api/state", requireSession, async (req, res) => {
   try {
-    const state = await getUserState(req.userId);
+    const state = await getUserState(req.user.sub);
+    noStore(res);
     res.json({ ok: true, state });
   } catch (error) {
-    console.error("User state load failed:", error.message);
+    console.error("State read failed:", error.message);
     res.status(500).json({ error: "state_load_failed" });
   }
 });
 
 app.put("/api/state", requireSession, async (req, res) => {
+  const state = req.body;
+  if (!state || typeof state !== "object" || Array.isArray(state)) {
+    return res.status(400).json({ error: "invalid_state" });
+  }
+  if (Buffer.byteLength(JSON.stringify(state), "utf8") > 200 * 1024) {
+    return res.status(413).json({ error: "state_too_large" });
+  }
   try {
-    const state = req.body;
-    if (!state || typeof state !== "object" || Array.isArray(state)) {
-      return res.status(400).json({ error: "invalid_state" });
-    }
-    await saveUserState(req.userId, state);
-    const persisted = await getUserState(req.userId);
-    if (!persisted || JSON.stringify(persisted) !== JSON.stringify(state)) {
-      console.error("User state verification failed:", req.userId);
-      return res.status(500).json({ error: "state_verification_failed" });
-    }
-    res.json({ ok: true, saved: true, verified: true });
+    await saveUserState(req.user.sub, state);
+    noStore(res);
+    res.json({ ok: true, saved: true });
   } catch (error) {
-    console.error("User state save failed:", {
-      userId: req.userId,
-      message: error.message,
-      code: error.code,
-      stack: error.stack
-    });
+    console.error("State save failed:", error.message);
     res.status(500).json({ error: "state_save_failed" });
   }
 });
 
 app.use((error, _req, res, _next) => {
   console.error("Unhandled API error:", error.message);
-  res.status(500).json({ error: "internal_server_error" });
+  noStore(res);
+  res.status(error.status || 500).json({ error: error.status === 413 ? "request_too_large" : "internal_server_error" });
 });
 
-const server = app.listen(port, "0.0.0.0", () => {
-  console.log(`Cashbackus API listening on ${port}`);
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Cashbackus API listening on ${PORT}`);
 });
 
 async function shutdown() {
   server.close(async () => {
-    await closeDatabase().catch((error) => console.error("YDB shutdown error:", error.message));
+    await closeDatabase().catch((error) => console.error("Database shutdown failed:", error.message));
     process.exit(0);
   });
 }
