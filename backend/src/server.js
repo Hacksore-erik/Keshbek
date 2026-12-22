@@ -152,6 +152,7 @@ app.get("/ready", async (_req, res) => {
 });
 
 app.get("/auth/yandex/start", (_req, res) => {
+  console.info("[oauth] start");
   try {
     const { clientId } = getOAuthConfig();
     const state = randomBytes(32).toString("base64url");
@@ -173,9 +174,10 @@ app.get("/auth/yandex/start", (_req, res) => {
     authorize.searchParams.set("code_challenge", challenge);
     authorize.searchParams.set("code_challenge_method", "S256");
     noStore(res);
+    console.info("[oauth] redirect_to_yandex");
     res.redirect(302, authorize.toString());
   } catch (error) {
-    console.error("Yandex OAuth start failed:", error.message);
+    console.error("[oauth] start_failed", error.message);
     noStore(res);
     res.redirect(302, frontendRedirect({ auth: "failed" }));
   }
@@ -183,10 +185,14 @@ app.get("/auth/yandex/start", (_req, res) => {
 
 app.get("/auth/yandex/callback", async (req, res) => {
   noStore(res);
+  console.info("[oauth] callback_received", { hasCode: typeof req.query.code === "string", hasState: typeof req.query.state === "string", hasError: Boolean(req.query.error), hasOAuthCookie: Boolean(getCookie(req, OAUTH_COOKIE)) });
   const pending = decodeSigned(getCookie(req, OAUTH_COOKIE));
   clearCookie(res, OAUTH_COOKIE, "Lax");
 
-  if (req.query.error) return res.redirect(302, frontendRedirect({ auth: "denied" }));
+  if (req.query.error) {
+    console.warn("[oauth] yandex_denied", { error: String(req.query.error).slice(0, 80) });
+    return res.redirect(302, frontendRedirect({ auth: "denied" }));
+  }
   if (
     !pending ||
     typeof req.query.state !== "string" ||
@@ -194,6 +200,7 @@ app.get("/auth/yandex/callback", async (req, res) => {
     typeof req.query.code !== "string" ||
     req.query.code.length > 4096
   ) {
+    console.warn("[oauth] state_or_cookie_validation_failed", { pendingValid: Boolean(pending), statePresent: typeof req.query.state === "string", codePresent: typeof req.query.code === "string" });
     return res.redirect(302, frontendRedirect({ auth: "failed" }));
   }
 
@@ -214,7 +221,7 @@ app.get("/auth/yandex/callback", async (req, res) => {
     });
     const token = await tokenResponse.json().catch(() => ({}));
     if (!tokenResponse.ok || typeof token.access_token !== "string") {
-      console.error("Yandex token exchange failed:", token.error || tokenResponse.status);
+      console.error("[oauth] token_exchange_failed", { status: tokenResponse.status, error: token.error || "missing_access_token" });
       return res.redirect(302, frontendRedirect({ auth: "failed" }));
     }
 
@@ -224,11 +231,11 @@ app.get("/auth/yandex/callback", async (req, res) => {
     });
     const profile = await profileResponse.json().catch(() => ({}));
     if (!profileResponse.ok || !profile.id) {
-      console.error("Yandex profile request failed:", profileResponse.status);
+      console.error("[oauth] profile_fetch_failed", { status: profileResponse.status, hasId: Boolean(profile.id) });
       return res.redirect(302, frontendRedirect({ auth: "failed" }));
     }
     if (profile.client_id && String(profile.client_id) !== String(clientId)) {
-      console.error("Yandex profile client_id mismatch");
+      console.error("[oauth] profile_client_id_mismatch");
       return res.redirect(302, frontendRedirect({ auth: "failed" }));
     }
 
@@ -238,7 +245,9 @@ app.get("/auth/yandex/callback", async (req, res) => {
       displayName: String(profile.display_name || profile.real_name || profile.login || "Пользователь").slice(0, 160),
       email: String(profile.default_email || profile.emails?.[0] || "").slice(0, 254) || null,
     };
+    console.info("[oauth] profile_received", { hasEmail: Boolean(user.email) });
     await upsertYandexUser(user);
+    console.info("[oauth] user_saved");
 
     const session = encodeSigned({
       sub: user.userId,
@@ -251,9 +260,10 @@ app.get("/auth/yandex/callback", async (req, res) => {
 
     const target = new URL(FRONTEND_URL);
     target.hash = new URLSearchParams({ session }).toString();
+    console.info("[oauth] session_created_redirecting");
     res.redirect(302, target.toString());
   } catch (error) {
-    console.error("Yandex OAuth callback failed:", error.message);
+    console.error("[oauth] callback_failed", error.message);
     res.redirect(302, frontendRedirect({ auth: "failed" }));
   }
 });
