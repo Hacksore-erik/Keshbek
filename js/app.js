@@ -14,6 +14,30 @@ let cloudSyncPending = false;
 const API_BASE = "https://bbagobeclastjo861ctv.containers.yandexcloud.net";
 const AUTH_SESSION_KEY = "cashbackus:session:v1";
 
+
+const DIAG_KEY = "cashbackus:diagnostics:v1";
+function recordDiagnostic(type, message, details = {}) {
+  try {
+    const entries = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
+    const number = (entries.at(-1)?.number || 0) + 1;
+    const entry = { id: `CB-${String(number).padStart(4,"0")}`, number, time:new Date().toISOString(), type, message:String(message || type).slice(0,500), details };
+    entries.push(entry); localStorage.setItem(DIAG_KEY, JSON.stringify(entries.slice(-150))); return entry.id;
+  } catch { return "CB-LOG-UNAVAILABLE"; }
+}
+window.addEventListener("cashbackus:toast", event => {
+  const message = event.detail?.message || "Уведомление";
+  recordDiagnostic(/не удалось|ошиб|не выполн|недоступ/i.test(message) ? "notification_error" : "notification", message);
+});
+window.addEventListener("error", event => recordDiagnostic("javascript_error", event.message || "Неизвестная ошибка JavaScript", {file:event.filename ? event.filename.split("/").pop() : "", line:event.lineno || null, column:event.colno || null}));
+window.addEventListener("unhandledrejection", event => recordDiagnostic("unhandled_promise", event.reason?.message || String(event.reason || "Promise rejected")));
+function downloadDiagnosticJournal() {
+  let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
+  const report={product:"Кэшбекус",appVersion:"beta 1.84",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
+  link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
+}
+
 async function cloudRequest(path, options = {}) {
   const response = await fetch(API_BASE + path, {
     ...options,
@@ -21,7 +45,7 @@ async function cloudRequest(path, options = {}) {
     headers: { "Content-Type": "application/json", ...(localStorage.getItem(AUTH_SESSION_KEY) ? { Authorization: `Bearer ${localStorage.getItem(AUTH_SESSION_KEY)}` } : {}), ...(options.headers || {}) }
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "cloud_request_failed");
+  if (!response.ok) { recordDiagnostic("api_error", data.error || "cloud_request_failed", {endpoint:path,status:response.status}); throw new Error(data.error || "cloud_request_failed"); }
   return data;
 }
 
@@ -55,7 +79,8 @@ function queueCloudSync() {
 async function initializeCloudAccount() {
   try {
     const me = await cloudRequest("/auth/me", { headers: {} });
-    if (!me.authenticated) throw new Error("not_authenticated");
+    if (!me.authenticated) { recordDiagnostic("auth_rejected", "Сервер ответил authenticated=false", {endpoint:"/auth/me",status:200}); throw new Error("not_authenticated"); }
+    recordDiagnostic("auth_verified", "Сессия подтверждена сервером", {endpoint:"/auth/me"});
 
     const accountUser = me.user || {};
     localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
@@ -92,6 +117,7 @@ async function initializeCloudAccount() {
   } catch (error) {
     cloudSyncReady = false;
     setAuthStatus(false);
+    recordDiagnostic("auth_verification_failed", error.message || "session_verification_failed", {endpoint:"/auth/me"});
     console.warn("[auth] session_verification_failed", error.message);
     showToast("Не удалось подтвердить сессию Яндекс. Войдите ещё раз.");
   }
@@ -149,6 +175,7 @@ function initOptionalAuth() {
     const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
     window.history.replaceState({}, "", clean);
   } else if (params.get("auth") === "failed" || params.get("auth") === "denied") {
+    recordDiagnostic("oauth_callback_failed", "В адресе возврата получен auth=failed или auth=denied", {callback:params.get("auth")});
     showToast("Не удалось войти через Яндекс. Попробуйте ещё раз.");
     params.delete("auth");
     const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
@@ -609,6 +636,7 @@ $("#saveReminderSettings").addEventListener("click", () => {
 
 // Process the OAuth callback before rendering the main application.
 initOptionalAuth();
+$("#downloadDiagnosticJournal")?.addEventListener("click", downloadDiagnosticJournal);
 // Start session verification before any UI refresh can interrupt startup.
 const authStartup = (new URLSearchParams(window.location.search).get("auth") === "success" || localStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_CHOICE_KEY) === "yandex")
   ? initializeCloudAccount()
