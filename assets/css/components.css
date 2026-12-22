@@ -907,3 +907,11 @@ body.entry-open .bottom-nav { display:none; }
 .auth-yandex-mark { display:grid; place-items:center; width:27px; height:27px; border-radius:9px; color:#fff; background:#fc3f1d; font-weight:900; }
 .auth-skip-button { min-height:48px; margin-top:8px; border:0; color:#7046c1; background:transparent; font-size:14px; font-weight:750; }
 .auth-welcome__footnote { margin:10px auto 0; max-width:310px; color:#9a91a6; font-size:10px; line-height:1.45; text-align:center; }
+
+/* Temporary account authorization indicator */
+.auth-status {
+  display:inline-flex; align-items:center; width:max-content; margin-top:3px;
+  padding:4px 8px; border-radius:999px; font-size:11px; font-weight:750;
+}
+.auth-status--on { color:#087a42; background:#e5f7ed; }
+.auth-status--off { color:#bd2635; background:#ffebed; }
