@@ -3,6 +3,7 @@ export function showToast(message) {
   const toast = $("#toast");
   if (!toast) return;
   const text = String(message || "");
+  window.dispatchEvent(new CustomEvent("cashbackus:toast", {detail:{message:text}}));
   const isError = /не удалось|ошиб|недоступ|не выполн|не удалось|проверьте/i.test(text);
   const isSuccess = /успеш|сохранен|синхронизир|подключён|подтверждён|загружен/i.test(text);
   toast.textContent = text;
