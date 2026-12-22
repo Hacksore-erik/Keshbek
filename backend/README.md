@@ -1,30 +1,63 @@
 # Cashbackus API
 
-Backend starter for the Cashbackus web app. It runs in a Yandex Serverless Container and connects to Yandex Managed Service for YDB using the container's attached service account metadata credentials.
+Backend приложения «Кэшбекус»: авторизация через Яндекс ID, пользовательская сессия и синхронизация состояния в Yandex Database.
 
-## Current scope
+## Runtime
 
-- `GET /health`: process health.
-- `GET /ready`: checks YDB connectivity.
-- `POST /internal/initialize`: applies the initial schema; disabled unless `BOOTSTRAP_TOKEN` is configured.
-- `/api/*`: intentionally returns 501 until Yandex ID authentication and per-user authorization are implemented.
+- Node.js 22+
+- Yandex Serverless Container
+- Yandex Database (YDB)
+- Yandex service account attached to the container with access to the target database
 
-The browser must never connect to YDB directly, and the API must never trust a user ID supplied by the browser.
+## Required environment variables
 
-## Environment
+| Variable | Description |
+| --- | --- |
+| `YANDEX_CLIENT_ID` | OAuth application Client ID |
+| `YANDEX_CLIENT_SECRET` | OAuth application Client Secret |
+| `YDB_CONNECTION_STRING` | Full YDB connection string from the database Connection section |
 
-Set these in the Serverless Container revision:
+## Recommended environment variables
 
-- `YDB_CONNECTION_STRING`: full connection string copied from the YDB database's Connection section. It contains the endpoint and database path.
-- `PORT`: use the container platform's provided port, default 8080.
-- `ALLOWED_ORIGINS`: comma-separated exact origins allowed by CORS, e.g. the published Cashbackus site origin.
-- `BOOTSTRAP_TOKEN`: temporary long random secret used only for the one-time schema initialization. Store it as a secret; do not commit it.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `FRONTEND_URL` | `https://hacksore-erik.github.io/Keshbek/` | Published frontend URL |
+| `ALLOWED_ORIGINS` | Origin from FRONTEND_URL | Exact comma-separated browser origins allowed by CORS |
+| `YANDEX_REDIRECT_URI` | API URL + `/auth/yandex/callback` | Must exactly match the URI in the Yandex OAuth application |
+| `API_BASE_URL` | Current Yandex container URL | Public API base URL |
+| `SESSION_SECRET` | YANDEX_CLIENT_SECRET | Separate random session-signing secret, recommended 32+ characters |
+| `PORT` | `8080` | HTTP port provided by the container platform |
 
-Attach the `cashbackus-backend` service account to the container. Its YDB permissions should be scoped to the `cashbackus` database.
+Never commit secrets to the repository or send them in chat. After rotating the Yandex Client Secret, update the active container revision and publish it.
 
-## Build locally
+## Endpoints
 
-Requires Node.js 22+.
+- `GET /health` — process health check; does not require YDB.
+- `GET /ready` — YDB readiness check.
+- `GET /auth/yandex/start` — starts OAuth Authorization Code + PKCE.
+- `GET /auth/yandex/callback` — validates state, exchanges the code, reads the Yandex profile and creates a signed session.
+- `GET /auth/me` — returns the authenticated user.
+- `POST /auth/logout` — clears the session cookie.
+- `GET /api/state` — reads the authenticated user's app state.
+- `PUT /api/state` — saves the authenticated user's app state.
+
+## Yandex OAuth settings
+
+Register this exact callback URI in the Yandex OAuth application:
+
+```text
+https://bbagobeclastjo861ctv.containers.yandexcloud.net/auth/yandex/callback
+```
+
+Required access: `login:info` and `login:email`.
+
+## Database
+
+The service uses the attached Yandex service account via metadata credentials. The first initialization creates the `users` and `user_settings` tables if they do not exist. Initialization is safe to repeat and does not delete existing data.
+
+After deploying the new image, check `GET /ready`. It must return HTTP 200 and `{"ok":true,"database":"connected"}`.
+
+## Local checks
 
 ```bash
 cd backend
@@ -33,26 +66,6 @@ npm run check
 npm start
 ```
 
-## Build container
+## Deployment note
 
-```bash
-docker build -t cashbackus-api:0.1.0 .
-docker run --rm -p 8080:8080 \
-  -e YDB_CONNECTION_STRING='grpcs://ydb.serverless.yandexcloud.net:2135/<database-path>' \
-  cashbackus-api:0.1.0
-```
-
-## Initialize the database
-
-After deploying the container and configuring its environment, call the private initialization endpoint once:
-
-```bash
-curl -X POST 'https://<container-url>/internal/initialize' \
-  -H 'Authorization: Bearer <BOOTSTRAP_TOKEN>'
-```
-
-Remove `BOOTSTRAP_TOKEN` from the container environment after successful initialization.
-
-## Next implementation step
-
-Implement Yandex ID OIDC login and verify tokens server-side. Only then add user-scoped CRUD routes and migrate the current localStorage state. Do not enable public data writes before authentication is in place.
+The GitHub Actions workflow builds and pushes the image to Yandex Container Registry. It does not activate a new Serverless Container revision. After a successful image build, select the newly pushed image tag in Yandex Cloud and create/activate a new revision with the environment variables above.
