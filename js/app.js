@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.85";
-import { loadState, saveState } from "./storage.js?v=beta-1.85";
-import { recognizeImage } from "./ocr.js?v=beta-1.85";
+import { BANKS } from "./config.js?v=beta-1.86";
+import { loadState, saveState } from "./storage.js?v=beta-1.86";
+import { recognizeImage } from "./ocr.js?v=beta-1.86";
 import { parseOffers } from "./parser.js?v=beta-1.36";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.85";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.86";
 
 const state = loadState();
 
@@ -34,10 +34,47 @@ window.addEventListener("error", event => recordDiagnostic("javascript_error", e
 window.addEventListener("unhandledrejection", event => recordDiagnostic("unhandled_promise", event.reason?.message || String(event.reason || "Promise rejected")));
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.85",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.86",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
+}
+
+async function runConnectionDiagnostic() {
+  const button = $("#runConnectionDiagnostic");
+  const output = $("#connectionDiagnosticResult");
+  if (!button || !output) return;
+  button.disabled = true;
+  output.textContent = "Проверяем соединение и CORS…";
+  const token = localStorage.getItem(AUTH_SESSION_KEY);
+  try {
+    const response = await fetch(API_BASE + "/auth/me", {
+      method: "GET",
+      mode: "cors",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      recordDiagnostic("cors_probe_ok_unauthorized", "CORS-проверка пройдена; сервер ответил 401 без действующей сессии", {endpoint:"/auth/me",status:401,origin:location.origin,authorizationHeader:Boolean(token)});
+      output.textContent = "Связь и CORS работают. Сервер ответил 401: сессия не подтверждена.";
+    } else if (response.ok && data.authenticated) {
+      recordDiagnostic("cors_probe_authenticated", "CORS-проверка пройдена; сессия подтверждена", {endpoint:"/auth/me",status:response.status,origin:location.origin});
+      output.textContent = "Связь и CORS работают. Сессия подтверждена.";
+    } else {
+      recordDiagnostic("cors_probe_http_error", "Сервер доступен, но вернул неожиданный HTTP-ответ", {endpoint:"/auth/me",status:response.status,origin:location.origin});
+      output.textContent = `Сервер доступен, но ответил HTTP ${response.status}. Подробности добавлены в журнал.`;
+    }
+  } catch (error) {
+    recordDiagnostic("cors_probe_failed", error?.message || "fetch_failed", {endpoint:"/auth/me",apiHost:new URL(API_BASE).host,origin:location.origin,online:navigator.onLine,authorizationHeader:Boolean(token)});
+    output.textContent = "Браузер не получил ответ. Возможна блокировка CORS или сетевая ошибка. Скачай журнал и пришли его.";
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function cloudRequest(path, options = {}) {
@@ -655,6 +692,7 @@ $("#saveReminderSettings").addEventListener("click", () => {
 // Process the OAuth callback before rendering the main application.
 initOptionalAuth();
 $("#downloadDiagnosticJournal")?.addEventListener("click", downloadDiagnosticJournal);
+$("#runConnectionDiagnostic")?.addEventListener("click", runConnectionDiagnostic);
 // Start session verification before any UI refresh can interrupt startup.
 const authStartup = (new URLSearchParams(window.location.search).get("auth") === "success" || localStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_CHOICE_KEY) === "yandex")
   ? initializeCloudAccount()
