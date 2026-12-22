@@ -34,7 +34,7 @@ window.addEventListener("error", event => recordDiagnostic("javascript_error", e
 window.addEventListener("unhandledrejection", event => recordDiagnostic("unhandled_promise", event.reason?.message || String(event.reason || "Promise rejected")));
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.84",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.85",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -128,10 +128,15 @@ async function initializeCloudAccount() {
     // Future user edits are still sent because cloudSyncReady remains true.
   } catch (error) {
     cloudSyncReady = false;
+    const networkFailure = error instanceof TypeError || /load failed|failed to fetch|networkerror/i.test(String(error?.message || ""));
+    authConnectionIssue = networkFailure;
     setAuthStatus(false);
-    recordDiagnostic("auth_verification_failed", error.message || "session_verification_failed", {endpoint:"/auth/me"});
+    updateAccountCard();
+    recordDiagnostic(networkFailure ? "auth_server_unreachable" : "auth_verification_failed", error.message || "session_verification_failed", {endpoint:"/auth/me",apiHost:new URL(API_BASE).host,origin:location.origin,online:navigator.onLine});
     console.warn("[auth] session_verification_failed", error.message);
-    showToast("Не удалось подтвердить сессию Яндекс. Войдите ещё раз.");
+    showToast(networkFailure ? "Нет связи с сервером Кэшбекуса. Сессия сохранена, попробуем проверить позже." : "Сервер не подтвердил сессию Яндекс. Войдите ещё раз.");
+  } finally {
+    authCheckInProgress = false;
   }
 }
 
