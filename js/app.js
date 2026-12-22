@@ -7,6 +7,7 @@ import { $, showToast, renderOffers, renderCategories, renderFilters, renderHist
 const state = loadState();
 
 let cloudSyncReady = false;
+let authVerified = false;
 let cloudSyncTimer = null;
 let cloudSyncBusy = false;
 let cloudSyncPending = false;
@@ -50,6 +51,8 @@ async function initializeCloudAccount() {
   try {
     const me = await cloudRequest("/auth/me", { headers: {} });
     if (!me.authenticated) return;
+    if (!me.authenticated) throw new Error("not_authenticated");
+    setAuthStatus(true);
     const accountUser = me.user || {};
     localStorage.setItem("cashbackus:profile:v1", JSON.stringify({
       name: accountUser.name || "Пользователь",
@@ -77,6 +80,7 @@ async function initializeCloudAccount() {
     await syncStateNow();
     showToast("Данные аккаунта синхронизированы.");
   } catch (error) {
+    setAuthStatus(false);
     console.warn("Не удалось подключить облачный аккаунт:", error.message);
     showToast("Вход подтверждён, но облако пока недоступно.");
   }
@@ -88,12 +92,21 @@ const AUTH_CHOICE_KEY = "cashbackus:auth-choice:v1";
 function openYandexLogin() {
   window.location.href = API_BASE + "/auth/yandex/start";
 }
+function setAuthStatus(authorized) {
+  authVerified = Boolean(authorized);
+  const status = $("#authStatus");
+  if (!status) return;
+  status.classList.toggle("auth-status--on", authVerified);
+  status.classList.toggle("auth-status--off", !authVerified);
+  status.textContent = authVerified ? "● Авторизован" : "● Не авторизован";
+}
 function updateAccountCard() {
   const choice = localStorage.getItem(AUTH_CHOICE_KEY);
   const title = $("#profileAccountTitle");
   const subtitle = $("#profileAccountSubtitle");
   const avatar = $("#editProfileButton .profile-avatar");
   if (!title || !subtitle) return;
+  setAuthStatus(authVerified);
   const logoutButton = $("#logoutAccountButton");
   if (logoutButton) logoutButton.hidden = choice !== "yandex";
   if (choice === "yandex") {
@@ -139,11 +152,13 @@ function initOptionalAuth() {
   $("#logoutAccountButton")?.addEventListener("click", async () => {
     try { await cloudRequest("/auth/logout", { method: "POST", body: "{}" }); } catch (error) { console.warn("Logout request failed:", error.message); }
     localStorage.removeItem(AUTH_SESSION_KEY);
+    setAuthStatus(false);
     localStorage.setItem(AUTH_CHOICE_KEY, "guest");
     cloudSyncReady = false;
     updateAccountCard();
     showToast("Вы вышли из аккаунта.");
   });
+  setAuthStatus(false);
   updateAccountCard();
   if (!localStorage.getItem(AUTH_CHOICE_KEY) && params.get("auth") !== "failed" && params.get("auth") !== "denied") {
     $("#authWelcome").hidden = false;
