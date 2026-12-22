@@ -30,10 +30,15 @@ async function syncStateNow() {
   cloudSyncBusy = true;
   cloudSyncPending = false;
   try {
-    await cloudRequest("/api/state", { method: "PUT", body: JSON.stringify(state) });
+    const result = await cloudRequest("/api/state", { method: "PUT", body: JSON.stringify(state) });
+    if (!result.saved) throw new Error("state_not_confirmed_saved");
+    console.info("[cloud] state_saved", {
+      offers: state.offers.length,
+      history: state.history.length
+    });
   } catch (error) {
-    console.warn("Облачная синхронизация не выполнена:", error.message);
-    showToast("Не удалось синхронизировать данные. Проверьте вход.");
+    console.warn("[cloud] state_save_failed", error.message);
+    showToast("Не удалось сохранить данные в аккаунте. Проверьте подключение.");
   } finally {
     cloudSyncBusy = false;
     if (cloudSyncPending) syncStateNow();
@@ -52,7 +57,6 @@ async function initializeCloudAccount() {
     const me = await cloudRequest("/auth/me", { headers: {} });
     if (!me.authenticated) throw new Error("not_authenticated");
 
-    // A valid Yandex session is independent from whether state sync succeeds.
     const accountUser = me.user || {};
     localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
     localStorage.setItem("cashbackus:profile:v1", JSON.stringify({
@@ -62,37 +66,36 @@ async function initializeCloudAccount() {
     setAuthStatus(true);
     updateAccountCard();
 
+    // Enable cloud writes as soon as the session is verified. A failed
+    // initial read must not silently disable all future saves.
+    cloudSyncReady = true;
+
     try {
       const remote = await cloudRequest("/api/state", { headers: {} });
       if (remote.state && typeof remote.state === "object") {
-        const localHasData = state.offers.length || state.history.length;
-        const remoteHasData = Array.isArray(remote.state.offers) && remote.state.offers.length;
-        if (remoteHasData || !localHasData) {
-          const normalized = remote.state;
-          Object.assign(state, {
-            offers: Array.isArray(normalized.offers) ? normalized.offers : [],
-            history: Array.isArray(normalized.history) ? normalized.history : [],
-            reminderSettings: normalized.reminderSettings || state.reminderSettings,
-            bankUpdatedPeriods: normalized.bankUpdatedPeriods || {}
-          });
-        }
+        Object.assign(state, {
+          offers: Array.isArray(remote.state.offers) ? remote.state.offers : [],
+          history: Array.isArray(remote.state.history) ? remote.state.history : [],
+          reminderSettings: remote.state.reminderSettings || state.reminderSettings,
+          bankUpdatedPeriods: remote.state.bankUpdatedPeriods || {}
+        });
       }
-      cloudSyncReady = true;
       refresh();
-      await syncStateNow();
-      showToast("Аккаунт Яндекс подтверждён, данные синхронизированы.");
-    } catch (syncError) {
-      cloudSyncReady = false;
-      console.warn("Аккаунт авторизован, но синхронизация не выполнена:", syncError.message);
-      showToast("Аккаунт Яндекс авторизован. Синхронизация данных временно недоступна.");
+      showToast("Аккаунт Яндекс подключён. Данные загружены.");
+    } catch (readError) {
+      console.warn("[cloud] state_load_failed", readError.message);
+      showToast("Аккаунт Яндекс подключён, но загрузить данные пока не удалось.");
     }
+
+    // Do not overwrite remote state immediately after a failed read.
+    // Future user edits are still sent because cloudSyncReady remains true.
   } catch (error) {
+    cloudSyncReady = false;
     setAuthStatus(false);
-    console.warn("Не удалось подтвердить сессию Яндекс:", error.message);
-    showToast("Не удалось подтвердить авторизацию. Войдите через Яндекс ещё раз.");
+    console.warn("[auth] session_verification_failed", error.message);
+    showToast("Не удалось подтвердить сессию Яндекс. Войдите ещё раз.");
   }
 }
-
 
 
 const AUTH_CHOICE_KEY = "cashbackus:auth-choice:v1";
