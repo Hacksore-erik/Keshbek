@@ -1,46 +1,36 @@
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { Driver } from "@ydbjs/core";
 import { query } from "@ydbjs/query";
 import { MetadataCredentialsProvider } from "@ydbjs/auth/metadata";
 
 let driver;
 let sql;
+let connecting;
 
 export async function getDatabase() {
   if (sql) return sql;
+  if (connecting) return connecting;
 
-  const connectionString = process.env.YDB_CONNECTION_STRING;
-  if (!connectionString) {
-    throw new Error("YDB_CONNECTION_STRING is not configured");
-  }
+  connecting = (async () => {
+    const connectionString = process.env.YDB_CONNECTION_STRING;
+    if (!connectionString) throw new Error("YDB_CONNECTION_STRING is not configured");
 
-  driver = new Driver(connectionString, {
-    credentialsProvider: new MetadataCredentialsProvider(),
-  });
+    const nextDriver = new Driver(connectionString, {
+      credentialsProvider: new MetadataCredentialsProvider(),
+    });
+    try {
+      await nextDriver.ready();
+      driver = nextDriver;
+      sql = query(nextDriver);
+      return sql;
+    } catch (error) {
+      await nextDriver.close().catch(() => {});
+      throw error;
+    } finally {
+      connecting = undefined;
+    }
+  })();
 
-  await driver.ready();
-  sql = query(driver);
-  return sql;
-}
-
-export async function initializeSchema() {
-  const client = await getDatabase();
-  const migrationPath = fileURLToPath(new URL("../migrations/001_initial.sql", import.meta.url));
-  const migration = await readFile(migrationPath, "utf8");
-
-  // YDB executes DDL statements individually; split only on statement terminators.
-  const statements = migration
-    .split(";")
-    .map((statement) => statement.trim())
-    .filter(Boolean);
-
-  for (const statement of statements) {
-    // Recreate a standards-compliant template strings array for trusted migration SQL.
-    const template = [statement];
-    template.raw = [statement];
-    await client(template);
-  }
+  return connecting;
 }
 
 export async function checkDatabase() {
@@ -50,12 +40,24 @@ export async function checkDatabase() {
   return value === 1 || value === 1n || value === "1";
 }
 
-export async function closeDatabase() {
-  if (driver) {
-    await driver.close();
-    driver = undefined;
-    sql = undefined;
-  }
+export async function initializeSchema() {
+  const client = await getDatabase();
+  await client`CREATE TABLE IF NOT EXISTS users (
+    user_id Utf8 NOT NULL,
+    auth_provider Utf8 NOT NULL,
+    provider_subject Utf8 NOT NULL,
+    display_name Utf8,
+    email Utf8,
+    created_at Timestamp NOT NULL,
+    updated_at Timestamp NOT NULL,
+    PRIMARY KEY (user_id)
+  )`;
+  await client`CREATE TABLE IF NOT EXISTS user_settings (
+    user_id Utf8 NOT NULL,
+    settings_json JsonDocument NOT NULL,
+    updated_at Timestamp NOT NULL,
+    PRIMARY KEY (user_id)
+  )`;
 }
 
 export async function upsertYandexUser(user) {
@@ -67,7 +69,6 @@ export async function upsertYandexUser(user) {
     ${user.email}, CurrentUtcTimestamp(), CurrentUtcTimestamp()
   )`;
 }
-
 
 export async function getUserState(userId) {
   const client = await getDatabase();
@@ -84,4 +85,12 @@ export async function saveUserState(userId, state) {
   const payload = JSON.stringify(state);
   await client`UPSERT INTO user_settings (user_id, settings_json, updated_at)
     VALUES (${userId}, CAST(${payload} AS JsonDocument), CurrentUtcTimestamp())`;
+}
+
+export async function closeDatabase() {
+  const current = driver;
+  driver = undefined;
+  sql = undefined;
+  connecting = undefined;
+  if (current) await current.close();
 }
