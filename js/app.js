@@ -51,37 +51,45 @@ async function initializeCloudAccount() {
   try {
     const me = await cloudRequest("/auth/me", { headers: {} });
     if (!me.authenticated) throw new Error("not_authenticated");
-    setAuthStatus(true);
+
+    // A valid Yandex session is independent from whether state sync succeeds.
     const accountUser = me.user || {};
+    localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
     localStorage.setItem("cashbackus:profile:v1", JSON.stringify({
-      name: accountUser.name || "Пользователь",
+      name: accountUser.name || "Пользователь Яндекса",
       email: accountUser.email || ""
     }));
+    setAuthStatus(true);
     updateAccountCard();
-    const remote = await cloudRequest("/api/state", { headers: {} });
-    if (remote.state && typeof remote.state === "object") {
-      const localHasData = state.offers.length || state.history.length;
-      const remoteHasData = Array.isArray(remote.state.offers) && remote.state.offers.length;
-      if (remoteHasData || !localHasData) {
-        const normalized = remote.state;
-        Object.assign(state, {
-          offers: Array.isArray(normalized.offers) ? normalized.offers : [],
-          history: Array.isArray(normalized.history) ? normalized.history : [],
-          reminderSettings: normalized.reminderSettings || state.reminderSettings,
-          bankUpdatedPeriods: normalized.bankUpdatedPeriods || {}
-        });
+
+    try {
+      const remote = await cloudRequest("/api/state", { headers: {} });
+      if (remote.state && typeof remote.state === "object") {
+        const localHasData = state.offers.length || state.history.length;
+        const remoteHasData = Array.isArray(remote.state.offers) && remote.state.offers.length;
+        if (remoteHasData || !localHasData) {
+          const normalized = remote.state;
+          Object.assign(state, {
+            offers: Array.isArray(normalized.offers) ? normalized.offers : [],
+            history: Array.isArray(normalized.history) ? normalized.history : [],
+            reminderSettings: normalized.reminderSettings || state.reminderSettings,
+            bankUpdatedPeriods: normalized.bankUpdatedPeriods || {}
+          });
+        }
       }
+      cloudSyncReady = true;
+      refresh();
+      await syncStateNow();
+      showToast("Аккаунт Яндекс подтверждён, данные синхронизированы.");
+    } catch (syncError) {
+      cloudSyncReady = false;
+      console.warn("Аккаунт авторизован, но синхронизация не выполнена:", syncError.message);
+      showToast("Аккаунт Яндекс авторизован. Синхронизация данных временно недоступна.");
     }
-    cloudSyncReady = true;
-    localStorage.setItem(AUTH_CHOICE_KEY, "yandex");
-    updateAccountCard();
-    refresh();
-    await syncStateNow();
-    showToast("Данные аккаунта синхронизированы.");
   } catch (error) {
     setAuthStatus(false);
-    console.warn("Не удалось подключить облачный аккаунт:", error.message);
-    showToast("Вход подтверждён, но облако пока недоступно.");
+    console.warn("Не удалось подтвердить сессию Яндекс:", error.message);
+    showToast("Не удалось подтвердить авторизацию. Войдите через Яндекс ещё раз.");
   }
 }
 
