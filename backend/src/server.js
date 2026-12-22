@@ -30,11 +30,18 @@ const OAUTH_COOKIE = "cashbackus_oauth";
 const SESSION_TTL = 7 * 24 * 60 * 60;
 const OAUTH_TTL = 10 * 60;
 
-const configuredOrigins = (process.env.ALLOWED_ORIGINS || FRONTEND_URL.origin)
+// Normalize configured values to pure origins. Yandex Cloud variables are
+// sometimes entered as full frontend URLs (including /Keshbek/), while the
+// browser sends only the origin header.
+const configuredOrigins = (process.env.ALLOWED_ORIGINS || "")
   .split(",")
   .map((value) => value.trim())
   .filter(Boolean);
-const allowedOrigins = new Set(configuredOrigins);
+const allowedOrigins = new Set([FRONTEND_URL.origin]);
+for (const value of configuredOrigins) {
+  try { allowedOrigins.add(new URL(value).origin); }
+  catch { console.warn("[cors] ignored_invalid_allowed_origin"); }
+}
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -43,15 +50,19 @@ app.use(express.json({ limit: "256kb", strict: true }));
 
 app.use((req, res, next) => {
   const origin = req.get("origin");
+  res.vary("Origin");
   if (origin && allowedOrigins.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
-    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Max-Age", "600");
   }
   if (req.method === "OPTIONS") {
-    if (origin && !allowedOrigins.has(origin)) return res.sendStatus(403);
+    if (origin && !allowedOrigins.has(origin)) {
+      console.warn("[cors] preflight_origin_rejected", { origin });
+      return res.sendStatus(403);
+    }
     return res.sendStatus(204);
   }
   next();
