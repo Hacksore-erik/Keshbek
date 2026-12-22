@@ -582,8 +582,9 @@ $("#saveReminderSettings").addEventListener("click", () => {
   refresh(); showToast("Настройки напоминаний сохранены.");
 });
 
-refresh();
+// Process the OAuth callback before rendering the main application.
 initOptionalAuth();
+refresh();
 if (new URLSearchParams(window.location.search).get("auth") === "success" || localStorage.getItem(AUTH_CHOICE_KEY) === "yandex") {
   initializeCloudAccount();
 }
