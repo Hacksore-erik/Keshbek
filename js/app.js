@@ -50,6 +50,12 @@ async function initializeCloudAccount() {
   try {
     const me = await cloudRequest("/auth/me", { headers: {} });
     if (!me.authenticated) return;
+    const accountUser = me.user || {};
+    localStorage.setItem("cashbackus:profile:v1", JSON.stringify({
+      name: accountUser.name || "Пользователь",
+      email: accountUser.email || ""
+    }));
+    updateAccountCard();
     const remote = await cloudRequest("/api/state", { headers: {} });
     if (remote.state && typeof remote.state === "object") {
       const localHasData = state.offers.length || state.history.length;
@@ -91,9 +97,12 @@ function updateAccountCard() {
   const logoutButton = $("#logoutAccountButton");
   if (logoutButton) logoutButton.hidden = choice !== "yandex";
   if (choice === "yandex") {
-    title.textContent = "Вход через Яндекс";
-    subtitle.textContent = "Авторизация завершена";
-    if (avatar) avatar.textContent = "Я";
+    let account = {};
+    try { account = JSON.parse(localStorage.getItem("cashbackus:profile:v1") || "{}"); } catch {}
+    const name = account.name || "Пользователь Яндекса";
+    title.textContent = name;
+    subtitle.textContent = account.email || "Аккаунт Яндекс";
+    if (avatar) avatar.textContent = [...name.trim()][0]?.toLocaleUpperCase("ru") || "Я";
   } else {
     title.textContent = "Создать аккаунт";
     subtitle.textContent = "Войти через Яндекс и сохранить свои данные";
