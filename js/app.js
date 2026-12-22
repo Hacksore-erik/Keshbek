@@ -8,6 +8,8 @@ const state = loadState();
 
 let cloudSyncReady = false;
 let authVerified = false;
+let authConnectionIssue = false;
+let authCheckInProgress = false;
 let cloudSyncTimer = null;
 let cloudSyncBusy = false;
 let cloudSyncPending = false;
@@ -39,11 +41,17 @@ function downloadDiagnosticJournal() {
 }
 
 async function cloudRequest(path, options = {}) {
-  const response = await fetch(API_BASE + path, {
+  let response;
+  try {
+    response = await fetch(API_BASE + path, {
     ...options,
     credentials: "include",
     headers: { "Content-Type": "application/json", ...(localStorage.getItem(AUTH_SESSION_KEY) ? { Authorization: `Bearer ${localStorage.getItem(AUTH_SESSION_KEY)}` } : {}), ...(options.headers || {}) }
-  });
+    });
+  } catch (error) {
+    recordDiagnostic("network_error", error?.message || "fetch_failed", {endpoint:path, apiHost:new URL(API_BASE).host, origin:location.origin, online:navigator.onLine});
+    throw error;
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) { recordDiagnostic("api_error", data.error || "cloud_request_failed", {endpoint:path,status:response.status}); throw new Error(data.error || "cloud_request_failed"); }
   return data;
@@ -77,6 +85,9 @@ function queueCloudSync() {
 }
 
 async function initializeCloudAccount() {
+  if (authCheckInProgress) return;
+  authCheckInProgress = true;
+  authConnectionIssue = false;
   try {
     const me = await cloudRequest("/auth/me", { headers: {} });
     if (!me.authenticated) { recordDiagnostic("auth_rejected", "Сервер ответил authenticated=false", {endpoint:"/auth/me",status:200}); throw new Error("not_authenticated"); }
@@ -88,6 +99,7 @@ async function initializeCloudAccount() {
       name: accountUser.name || "Пользователь Яндекса",
       email: accountUser.email || ""
     }));
+    authConnectionIssue = false;
     setAuthStatus(true);
     updateAccountCard();
 
@@ -134,7 +146,8 @@ function setAuthStatus(authorized) {
   if (!status) return;
   status.classList.toggle("auth-status--on", authVerified);
   status.classList.toggle("auth-status--off", !authVerified);
-  status.textContent = authVerified ? "● Авторизован" : "● Не авторизован";
+  status.textContent = authVerified ? "● Авторизован" : (authConnectionIssue ? "● Нет связи с сервером" : "● Не авторизован");
+  status.classList.toggle("auth-status--warning", !authVerified && authConnectionIssue);
 }
 function updateAccountCard() {
   const choice = localStorage.getItem(AUTH_CHOICE_KEY);
@@ -650,7 +663,8 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 }));
 
 // Re-render saved cashback after the page becomes visible again.
-window.addEventListener("pageshow", () => refresh());
+window.addEventListener("pageshow", () => { refresh(); if (localStorage.getItem(AUTH_SESSION_KEY) && !authVerified) initializeCloudAccount(); });
+window.addEventListener("online", () => { if (localStorage.getItem(AUTH_SESSION_KEY) && !authVerified) initializeCloudAccount(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 
 (() => {
