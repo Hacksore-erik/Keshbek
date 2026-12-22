@@ -76,6 +76,14 @@ app.use((req, res, next) => {
 });
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(express.text({ type: "text/plain", limit: "256kb" }));
+app.use((req, _res, next) => {
+  if (typeof req.body === "string") {
+    try { req.body = JSON.parse(req.body); }
+    catch { return next(Object.assign(new Error("invalid_json"), { status: 400 })); }
+  }
+  next();
+});
 app.use(express.json({ limit: "256kb", strict: true }));
 
 function getCookie(req, name) {
@@ -292,9 +300,19 @@ app.get("/auth/yandex/callback", async (req, res) => {
 function getSession(req) {
   const authorization = req.get("authorization") || "";
   const bearer = authorization.match(/^Bearer ([A-Za-z0-9._-]{20,8192})$/)?.[1];
-  const session = decodeSigned(bearer || getCookie(req, SESSION_COOKIE));
+  const bodyToken = typeof req.body?.sessionToken === "string" ? req.body.sessionToken : null;
+  const session = decodeSigned(bearer || bodyToken || getCookie(req, SESSION_COOKIE));
   if (!session || session.provider !== "yandex" || typeof session.sub !== "string") return null;
   return session;
+}
+
+function requireAllowedOrigin(req, res, next) {
+  const origin = req.get("origin");
+  if (!origin || !allowedOrigins.has(origin)) {
+    noStore(res);
+    return res.status(403).json({ error: "origin_not_allowed" });
+  }
+  next();
 }
 
 function requireSession(req, res, next) {
@@ -307,7 +325,7 @@ function requireSession(req, res, next) {
   next();
 }
 
-app.get("/auth/me", requireSession, (req, res) => {
+app.post("/auth/session", requireAllowedOrigin, requireSession, (req, res) => {
   noStore(res);
   res.json({
     authenticated: true,
@@ -315,13 +333,13 @@ app.get("/auth/me", requireSession, (req, res) => {
   });
 });
 
-app.post("/auth/logout", (_req, res) => {
+app.post("/auth/logout", requireAllowedOrigin, (_req, res) => {
   noStore(res);
   clearCookie(res, SESSION_COOKIE, "None");
   res.status(200).json({ ok: true });
 });
 
-app.get("/api/state", requireSession, async (req, res) => {
+app.post("/api/state/read", requireAllowedOrigin, requireSession, async (req, res) => {
   try {
     const state = await getUserState(req.user.sub);
     noStore(res);
@@ -332,7 +350,7 @@ app.get("/api/state", requireSession, async (req, res) => {
   }
 });
 
-app.put("/api/state", requireSession, async (req, res) => {
+app.post("/api/state", requireAllowedOrigin, requireSession, async (req, res) => {
   const state = req.body;
   if (!state || typeof state !== "object" || Array.isArray(state)) {
     return res.status(400).json({ error: "invalid_state" });
