@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.86";
-import { loadState, saveState } from "./storage.js?v=beta-1.86";
-import { recognizeImage } from "./ocr.js?v=beta-1.86";
+import { BANKS } from "./config.js?v=beta-1.87";
+import { loadState, saveState } from "./storage.js?v=beta-1.87";
+import { recognizeImage } from "./ocr.js?v=beta-1.87";
 import { parseOffers } from "./parser.js?v=beta-1.36";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.86";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.87";
 
 const state = loadState();
 
@@ -34,7 +34,7 @@ window.addEventListener("error", event => recordDiagnostic("javascript_error", e
 window.addEventListener("unhandledrejection", event => recordDiagnostic("unhandled_promise", event.reason?.message || String(event.reason || "Promise rejected")));
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.86",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.87",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -45,33 +45,61 @@ async function runConnectionDiagnostic() {
   const output = $("#connectionDiagnosticResult");
   if (!button || !output) return;
   button.disabled = true;
-  output.textContent = "Проверяем соединение и CORS…";
+  output.textContent = "Шаг 1/2: проверяем обычное соединение…";
   const token = localStorage.getItem(AUTH_SESSION_KEY);
+  const endpoint = API_BASE + "/auth/me";
   try {
-    const response = await fetch(API_BASE + "/auth/me", {
+    // Simple credentialed GET: no custom headers, so the browser should not preflight it.
+    const simpleResponse = await fetch(endpoint, {
       method: "GET",
       mode: "cors",
       credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      },
       cache: "no-store"
     });
-    const data = await response.json().catch(() => ({}));
-    if (response.status === 401) {
-      recordDiagnostic("cors_probe_ok_unauthorized", "CORS-проверка пройдена; сервер ответил 401 без действующей сессии", {endpoint:"/auth/me",status:401,origin:location.origin,authorizationHeader:Boolean(token)});
-      output.textContent = "Связь и CORS работают. Сервер ответил 401: сессия не подтверждена.";
-    } else if (response.ok && data.authenticated) {
-      recordDiagnostic("cors_probe_authenticated", "CORS-проверка пройдена; сессия подтверждена", {endpoint:"/auth/me",status:response.status,origin:location.origin});
-      output.textContent = "Связь и CORS работают. Сессия подтверждена.";
+    const simpleData = await simpleResponse.json().catch(() => ({}));
+    recordDiagnostic("cors_simple_get_ok", "Обычный GET получил HTTP-ответ", {
+      endpoint: "/auth/me", status: simpleResponse.status, origin: location.origin
+    });
+    if (simpleResponse.status !== 401 && !(simpleResponse.ok && simpleData.authenticated)) {
+      recordDiagnostic("cors_simple_get_unexpected", "Обычный GET вернул неожиданный статус", {
+        endpoint: "/auth/me", status: simpleResponse.status, origin: location.origin
+      });
+    }
+    output.textContent = "Шаг 1/2 пройден. Проверяем запрос с Authorization (OPTIONS preflight)…";
+    const authResponse = await fetch(endpoint, {
+      method: "GET",
+      mode: "cors",
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      cache: "no-store"
+    });
+    const authData = await authResponse.json().catch(() => ({}));
+    if (authResponse.status === 401) {
+      recordDiagnostic("cors_preflight_ok_unauthorized", "Запрос с Authorization получил HTTP 401; CORS preflight пройден", {
+        endpoint: "/auth/me", status: 401, origin: location.origin, authorizationHeader: Boolean(token)
+      });
+      output.textContent = "Обе проверки пройдены. CORS и OPTIONS работают; сервер ответил 401 — сессия не подтверждена.";
+    } else if (authResponse.ok && authData.authenticated) {
+      recordDiagnostic("cors_preflight_authenticated", "Запрос с Authorization подтвердил сессию", {
+        endpoint: "/auth/me", status: authResponse.status, origin: location.origin
+      });
+      output.textContent = "Обе проверки пройдены. Связь, CORS и сессия работают.";
     } else {
-      recordDiagnostic("cors_probe_http_error", "Сервер доступен, но вернул неожиданный HTTP-ответ", {endpoint:"/auth/me",status:response.status,origin:location.origin});
-      output.textContent = `Сервер доступен, но ответил HTTP ${response.status}. Подробности добавлены в журнал.`;
+      recordDiagnostic("cors_preflight_http_error", "Запрос с Authorization получил неожиданный HTTP-ответ", {
+        endpoint: "/auth/me", status: authResponse.status, origin: location.origin
+      });
+      output.textContent = `Preflight пройден, но сервер ответил HTTP ${authResponse.status}. Журнал дополнен.`;
     }
   } catch (error) {
-    recordDiagnostic("cors_probe_failed", error?.message || "fetch_failed", {endpoint:"/auth/me",apiHost:new URL(API_BASE).host,origin:location.origin,online:navigator.onLine,authorizationHeader:Boolean(token)});
-    output.textContent = "Браузер не получил ответ. Возможна блокировка CORS или сетевая ошибка. Скачай журнал и пришли его.";
+    const prior = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
+    const simplePassed = prior.some(entry => entry.type === "cors_simple_get_ok" && entry.time > new Date(Date.now() - 60000).toISOString());
+    recordDiagnostic(simplePassed ? "cors_preflight_failed" : "cors_simple_get_failed", error?.message || "fetch_failed", {
+      endpoint: "/auth/me", apiHost: new URL(API_BASE).host, origin: location.origin,
+      online: navigator.onLine, authorizationHeader: Boolean(token), simpleGetPassed: simplePassed
+    });
+    output.textContent = simplePassed
+      ? "Обычный GET работает, но запрос с Authorization не прошёл. Вероятно, блокируется OPTIONS preflight."
+      : "Не прошёл даже обычный GET без специальных заголовков. Возможна общая CORS или сетевая проблема.";
   } finally {
     button.disabled = false;
   }
