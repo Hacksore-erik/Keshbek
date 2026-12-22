@@ -1,7 +1,20 @@
 export const $ = selector => document.querySelector(selector);
 export function showToast(message) {
-  const toast = $("#toast"); toast.textContent = message; toast.classList.add("visible");
-  window.clearTimeout(showToast.timer); showToast.timer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
+  const toast = $("#toast");
+  if (!toast) return;
+  const text = String(message || "");
+  const isError = /не удалось|ошиб|недоступ|не выполн|не удалось|проверьте/i.test(text);
+  const isSuccess = /успеш|сохранен|синхронизир|подключён|подтверждён|загружен/i.test(text);
+  toast.textContent = text;
+  toast.classList.toggle("toast--error", isError);
+  toast.classList.toggle("toast--success", isSuccess && !isError);
+  toast.classList.toggle("toast--info", !isError && !isSuccess);
+  toast.classList.remove("visible");
+  // Restart the entrance animation for consecutive messages.
+  void toast.offsetWidth;
+  toast.classList.add("visible");
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(() => toast.classList.remove("visible"), 4800);
 }
 export function renderOffers(offers, filter = "Все", category = "Все") {
   const list = $("#offerList");
