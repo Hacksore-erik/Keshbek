@@ -5,6 +5,8 @@ import { MetadataCredentialsProvider } from "@ydbjs/auth/metadata";
 let driver;
 let sql;
 let connecting;
+let schemaReady;
+let schemaInitializing;
 
 export async function getDatabase() {
   if (sql) return sql;
@@ -34,6 +36,7 @@ export async function getDatabase() {
 }
 
 export async function checkDatabase() {
+  await initializeSchema();
   const client = await getDatabase();
   const result = await client`SELECT 1 AS ok`;
   const value = result?.[0]?.[0]?.ok;
@@ -41,26 +44,39 @@ export async function checkDatabase() {
 }
 
 export async function initializeSchema() {
-  const client = await getDatabase();
-  await client`CREATE TABLE IF NOT EXISTS users (
-    user_id Utf8 NOT NULL,
-    auth_provider Utf8 NOT NULL,
-    provider_subject Utf8 NOT NULL,
-    display_name Utf8,
-    email Utf8,
-    created_at Timestamp NOT NULL,
-    updated_at Timestamp NOT NULL,
-    PRIMARY KEY (user_id)
-  )`;
-  await client`CREATE TABLE IF NOT EXISTS user_settings (
-    user_id Utf8 NOT NULL,
-    settings_json JsonDocument NOT NULL,
-    updated_at Timestamp NOT NULL,
-    PRIMARY KEY (user_id)
-  )`;
+  if (schemaReady) return;
+  if (schemaInitializing) return schemaInitializing;
+
+  schemaInitializing = (async () => {
+    const client = await getDatabase();
+    await client`CREATE TABLE IF NOT EXISTS users (
+      user_id Utf8 NOT NULL,
+      auth_provider Utf8 NOT NULL,
+      provider_subject Utf8 NOT NULL,
+      display_name Utf8,
+      email Utf8,
+      created_at Timestamp NOT NULL,
+      updated_at Timestamp NOT NULL,
+      PRIMARY KEY (user_id)
+    )`;
+    await client`CREATE TABLE IF NOT EXISTS user_settings (
+      user_id Utf8 NOT NULL,
+      settings_json JsonDocument NOT NULL,
+      updated_at Timestamp NOT NULL,
+      PRIMARY KEY (user_id)
+    )`;
+    schemaReady = true;
+  })();
+
+  try {
+    await schemaInitializing;
+  } finally {
+    schemaInitializing = undefined;
+  }
 }
 
 export async function upsertYandexUser(user) {
+  await initializeSchema();
   const client = await getDatabase();
   await client`UPSERT INTO users (
     user_id, auth_provider, provider_subject, display_name, email, created_at, updated_at
@@ -71,6 +87,7 @@ export async function upsertYandexUser(user) {
 }
 
 export async function getUserState(userId) {
+  await initializeSchema();
   const client = await getDatabase();
   const result = await client`SELECT settings_json FROM user_settings WHERE user_id = ${userId}`;
   const row = result?.[0]?.[0];
@@ -81,6 +98,7 @@ export async function getUserState(userId) {
 }
 
 export async function saveUserState(userId, state) {
+  await initializeSchema();
   const client = await getDatabase();
   const payload = JSON.stringify(state);
   await client`UPSERT INTO user_settings (user_id, settings_json, updated_at)
@@ -92,5 +110,7 @@ export async function closeDatabase() {
   driver = undefined;
   sql = undefined;
   connecting = undefined;
+  schemaReady = undefined;
+  schemaInitializing = undefined;
   if (current) await current.close();
 }
