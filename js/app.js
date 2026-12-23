@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.98";
-import { loadState, saveState } from "./storage.js?v=beta-1.98";
-import { recognizeImage } from "./ocr.js?v=beta-1.98";
-import { parseOffers } from "./parser.js?v=beta-1.98";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.98";
+import { BANKS } from "./config.js?v=beta-1.99";
+import { loadState, saveState } from "./storage.js?v=beta-1.99";
+import { recognizeImage } from "./ocr.js?v=beta-1.99";
+import { parseOffers } from "./parser.js?v=beta-1.99";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.99";
 
 const state = loadState();
 
@@ -50,7 +50,7 @@ function clearDiagnosticJournal() {
 
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.98",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.99",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -801,3 +801,66 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
   show(0);
   restart();
 })();
+
+// beta 1.99 — shareable cashback collection card (local-only, no bank connection)
+function roundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+}
+async function createShareCollection() {
+  const button = $("#shareCollectionButton");
+  if (!state.offers.length) { showToast("Сначала добавьте категории из своего банка."); return; }
+  const offers = [...state.offers]
+    .filter(item => item && item.category && Number.isFinite(Number(item.rate)))
+    .sort((a,b) => Number(b.rate) - Number(a.rate))
+    .slice(0,6);
+  if (!offers.length) { showToast("Пока нет категорий для подборки."); return; }
+  if (button) { button.disabled = true; button.textContent = "Создаём карточку…"; }
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200; canvas.height = 1500;
+    const ctx = canvas.getContext("2d");
+    const bg = ctx.createLinearGradient(0,0,1200,1500);
+    bg.addColorStop(0,"#fbf8ff"); bg.addColorStop(.55,"#f1eaff"); bg.addColorStop(1,"#fff4f8");
+    ctx.fillStyle=bg; ctx.fillRect(0,0,1200,1500);
+    ctx.fillStyle="#7650bd"; ctx.beginPath(); ctx.arc(1080,110,210,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=.12; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(120,1320,260,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+    ctx.fillStyle="#3b2855"; ctx.font="800 58px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.fillText("Кэшбекус",76,112);
+    ctx.fillStyle="#8a75a4"; ctx.font="600 25px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.fillText("МОИ ВЫГОДНЫЕ КАТЕГОРИИ",78,164);
+    ctx.fillStyle="#38264f"; ctx.font="800 48px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.fillText("Моя подборка",76,270);
+    ctx.fillStyle="#776987"; ctx.font="400 26px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.fillText("Предложения моих банков",78,315);
+    const startY=370, rowH=150, gap=18;
+    offers.forEach((item,index)=>{
+      const y=startY+index*(rowH+gap);
+      ctx.shadowColor="rgba(68,43,100,.08)"; ctx.shadowBlur=18; ctx.shadowOffsetY=7;
+      roundedRect(ctx,76,y,1048,rowH,26); ctx.fillStyle="rgba(255,255,255,.94)"; ctx.fill();
+      ctx.shadowColor="transparent"; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+      ctx.fillStyle="#3d2c52"; ctx.font="750 34px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(String(item.category).slice(0,30),110,y+62);
+      ctx.fillStyle="#8b7c9a"; ctx.font="500 23px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(String(item.bank||"Мой банк").slice(0,36),110,y+105);
+      ctx.textAlign="right"; ctx.fillStyle="#7951c4"; ctx.font="800 52px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(String(item.rate).replace(/\s/g,"")+"%",1075,y+91); ctx.textAlign="left";
+    });
+    ctx.fillStyle="#8b7c9a"; ctx.font="500 22px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("Категории добавлены пользователем вручную",78,1405);
+    ctx.fillStyle="#a18eaf"; ctx.font="600 19px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("Условия и начисление кэшбэка уточняйте в своём банке",78,1442);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if (!blob) throw new Error("Не удалось создать изображение");
+    const file=new File([blob],"keshbekus-podborka.png",{type:"image/png"});
+    if (navigator.share && navigator.canShare?.({files:[file]})) {
+      await navigator.share({title:"Моя подборка кэшбэка",text:"Мои лучшие категории в Кэшбекусе",files:[file]});
+      showToast("Карточка готова к отправке.");
+    } else {
+      const url=URL.createObjectURL(blob), link=document.createElement("a");
+      link.href=url; link.download="keshbekus-podborka.png"; document.body.append(link); link.click(); link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      showToast("Карточка сохранена. Её можно отправить друзьям.");
+    }
+  } catch(error) {
+    if (error?.name !== "AbortError") { console.error("Share card failed:",error); showToast("Не удалось создать карточку. Попробуйте ещё раз."); }
+  } finally {
+    if (button) { button.disabled=false; button.innerHTML='<span aria-hidden="true">↗</span> Поделиться подборкой'; }
+  }
+}
+$("#shareCollectionButton")?.addEventListener("click", createShareCollection);
