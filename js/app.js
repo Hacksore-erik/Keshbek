@@ -1,4 +1,4 @@
-import { BANKS } from "./config.js?v=beta-1.90";
+import { BANKS } from "./config.js?v=beta-1.91";
 import { loadState, saveState } from "./storage.js?v=beta-1.88";
 import { recognizeImage } from "./ocr.js?v=beta-1.88";
 import { parseOffers } from "./parser.js?v=beta-1.36";
@@ -49,7 +49,7 @@ function clearDiagnosticJournal() {
 
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.90",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.91",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -172,9 +172,22 @@ async function initializeCloudAccount() {
           reminderSettings: remote.state.reminderSettings || state.reminderSettings,
           bankUpdatedPeriods: remote.state.bankUpdatedPeriods || {}
         });
+        recordDiagnostic("cloud_state_loaded", "Данные загружены из облака", { offers: state.offers.length, history: state.history.length });
+        showToast("Данные аккаунта загружены.");
+      } else {
+        const hasLocalData = state.offers.length > 0 || state.history.length > 0 ||
+          JSON.stringify(state.reminderSettings) !== JSON.stringify({ enabled: true, defaultDay: 25, banks: {} });
+        if (hasLocalData) {
+          const saved = await cloudRequest("/api/state", { body: JSON.stringify(state) });
+          if (!saved.saved) throw new Error("initial_cloud_migration_not_saved");
+          recordDiagnostic("cloud_state_migrated", "Локальные данные впервые сохранены в облако", { offers: state.offers.length, history: state.history.length });
+          showToast("Локальные категории и настройки перенесены в аккаунт.");
+        } else {
+          recordDiagnostic("cloud_state_empty", "В облаке пока нет сохранённых данных");
+          showToast("Аккаунт подключён. Добавьте категории — они сохранятся в облако.");
+        }
       }
       refresh();
-      showToast("Аккаунт Яндекс подключён. Данные загружены.");
     } catch (readError) {
       console.warn("[cloud] state_load_failed", readError.message);
       showToast("Аккаунт Яндекс подключён, но загрузить данные пока не удалось.");
