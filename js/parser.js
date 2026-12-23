@@ -1,5 +1,5 @@
-import { parseAlfaOffers } from "./alfa-parser.js?v=beta-1.92";
-import { parseTBankOffers, looksLikeTBankScreen } from "./tbank-parser.js?v=beta-1.92";
+import { parseAlfaOffers } from "./alfa-parser.js?v=beta-1.93";
+import { parseTBankOffers, looksLikeTBankScreen } from "./tbank-parser.js?v=beta-1.93";
 
 const BANK_PATTERNS = [
   ["Т-Банк", /т-?банк|t-?bank|тинькофф/i],
