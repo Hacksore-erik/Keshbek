@@ -1,8 +1,8 @@
 import { BANKS } from "./config.js?v=beta-1.91";
-import { loadState, saveState } from "./storage.js?v=beta-1.88";
-import { recognizeImage } from "./ocr.js?v=beta-1.88";
-import { parseOffers } from "./parser.js?v=beta-1.36";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.88";
+import { loadState, saveState } from "./storage.js?v=beta-1.91";
+import { recognizeImage } from "./ocr.js?v=beta-1.91";
+import { parseOffers } from "./parser.js?v=beta-1.91";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.91";
 
 const state = loadState();
 
