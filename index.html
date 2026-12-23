@@ -7,17 +7,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Кэшбекус">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.94">
-  <link rel="icon" type="image/png" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.94">
+  <link rel="apple-touch-icon" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.95">
+  <link rel="icon" type="image/png" href="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.95">
   <meta name="description" content="Кэшбекус — все банковские предложения в одном месте">
   <link rel="preload" as="image" href="./assets/images/loading-background.webp" fetchpriority="high">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin>
   <title>Кэшбекус</title>
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.94">
-  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.94">
-  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.94">
-  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.94">
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.95">
+  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.95">
+  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.95">
+  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.95">
 </head>
 <body>
   <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite">
@@ -26,7 +26,7 @@
   </div>
   <section class="auth-welcome" id="authWelcome" hidden aria-labelledby="authWelcomeTitle">
     <div class="auth-welcome__content">
-      <div class="auth-welcome__brand"><img src="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.94" alt="Кэшбекус"><span>Кэшбекус</span><small>beta 1.94</small></div>
+      <div class="auth-welcome__brand"><img src="./assets/images/logo/cashbackus-logo.png.PNG?v=beta-1.95" alt="Кэшбекус"><span>Кэшбекус</span><small>beta 1.95</small></div>
       <div class="auth-welcome__hero"><div class="auth-welcome__spark">✦</div><h1 id="authWelcomeTitle">Ваш кэшбэк.<br>Всё в одном месте.</h1><p>Собирайте категории разных банков, следите за выгодой и ничего не забывайте.</p></div>
       <div class="auth-welcome__benefits"><div><span>✦</span><p><strong>Все банки рядом</strong><small>Категории в одном удобном месте</small></p></div><div><span>⌁</span><p><strong>Быстрое добавление</strong><small>По скриншоту или вручную</small></p></div><div><span>♡</span><p><strong>Ваши данные под контролем</strong><small>Аккаунт можно создать позже</small></p></div></div>
       <button class="auth-yandex-button" id="welcomeYandexButton" type="button"><span class="auth-yandex-mark">Я</span> Войти через Яндекс</button>
@@ -37,7 +37,7 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Кэшбекус">
-        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.94</span>
+        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.95</span>
       </a>
       <button class="icon-button" id="profileButton" aria-label="Профиль">Э</button>
     </header>
@@ -92,9 +92,9 @@
           <span class="profile-user-copy"><strong id="profileAccountTitle">Войти через Яндекс</strong><small id="profileAccountSubtitle">Сохраните категории и настройки, чтобы они были доступны на всех устройствах</small><span class="auth-status auth-status--off" id="authStatus" role="status" aria-live="polite">● Не авторизован</span></span>
           <span class="profile-chevron">›</span>
         </button>
-        <div class="profile-login-hint" id="profileLoginHint"><span>☁</span><p><strong>Ваши данные всегда с вами</strong><small>После входа категории, история и напоминания будут синхронизироваться между устройствами.</small></p></div>
+        <section class="profile-login-card" id="profileLoginHint" aria-label="Сохранение данных"><div class="profile-login-card__icon" aria-hidden="true">☁</div><div class="profile-login-card__copy"><strong>Не потеряйте свои данные</strong><p>Войдите через Яндекс — и мы сохраним ваши категории, историю и напоминания.</p></div><span class="profile-login-card__arrow" aria-hidden="true">›</span></section>
       </section>
-      <section class="profile-promo profile-promo-image" aria-label="Кэшбекус — Всё под контролем"><img src="assets/images/banners/profile-banner.png.PNG?v=beta-1.94" alt="Кэшбекус. Всё под контролем. Управляйте банками, категориями и своими предложениями в одном месте."></section>
+      <section class="profile-promo profile-promo-image" aria-label="Кэшбекус — Всё под контролем"><img src="assets/images/banners/profile-banner.png.PNG?v=beta-1.95" alt="Кэшбекус. Всё под контролем. Управляйте банками, категориями и своими предложениями в одном месте."></section>
       <div class="profile-menu">
         <button class="profile-menu-item" id="logoutAccountButton" type="button" hidden><span class="profile-menu-icon">↪</span><span>Выйти из аккаунта</span><span class="profile-menu-arrow">›</span></button>
         <button class="profile-menu-item" data-profile-action="bank-settings"><span class="profile-menu-icon">▣</span><span>Напоминания</span><span class="profile-menu-arrow">›</span></button>
@@ -105,14 +105,14 @@
         <button class="profile-menu-item" id="openAdminButton" type="button"><span class="profile-menu-icon">⌘</span><span><strong>Админка</strong><small>Журнал, диагностика и состояние синхронизации</small></span><span class="profile-menu-arrow">›</span></button>
         <button class="profile-menu-item" data-profile-action="privacy"><span class="profile-menu-icon">◇</span><span>Политика конфиденциальности</span><span class="profile-menu-arrow">›</span></button>
       </div>
-      <div class="profile-version">Кэшбекус <span>beta 1.94</span></div>
+      <div class="profile-version">Кэшбекус <span>beta 1.95</span></div>
     </section>
     <section class="app-page admin-page" id="adminPage" hidden>
       <div class="page-title-row"><button class="text-button" id="closeAdminPage" type="button">‹ Профиль</button><h1>Админка</h1><span></span></div>
       <p class="admin-page__intro">Служебные инструменты для проверки работы приложения. Журнал хранится только на этом устройстве.</p>
       <section class="diagnostic-card"><div class="diagnostic-card__copy"><strong>Проверка соединения</strong><p>Проверим доступ к API и подтверждение сессии.</p></div><button class="secondary-button" id="runConnectionDiagnostic" type="button">Проверить соединение</button><p id="connectionDiagnosticResult" class="diagnostic-result" role="status" aria-live="polite">Проверка ещё не запускалась.</p></section>
       <section class="diagnostic-card"><div class="diagnostic-card__copy"><strong>Журнал ошибок</strong><p>Скачайте журнал с номерами записей, чтобы передать его для диагностики.</p></div><div class="admin-log-meta" id="diagnosticJournalMeta">Журнал приложения</div><button class="primary-button" id="downloadDiagnosticJournal" type="button">Скачать журнал</button><button class="secondary-button" id="clearDiagnosticJournal" type="button">Очистить журнал</button><small>Пароли, OAuth-токены и содержимое банковских данных не записываются.</small></section>
-      <section class="admin-status-card"><strong>Состояние приложения</strong><div><span>Авторизация</span><b id="adminAuthState">Проверяется</b></div><div><span>Облачная синхронизация</span><b id="adminSyncState">Не активна</b></div><div><span>Версия</span><b>beta 1.94</b></div></section>
+      <section class="admin-status-card"><strong>Состояние приложения</strong><div><span>Авторизация</span><b id="adminAuthState">Проверяется</b></div><div><span>Облачная синхронизация</span><b id="adminSyncState">Не активна</b></div><div><span>Версия</span><b>beta 1.95</b></div></section>
     </section>
     <nav class="bottom-nav" aria-label="Основная навигация">
       <button class="nav-item active" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
@@ -205,6 +205,6 @@
     <p class="settings-footnote">До подтверждения действующие категории не изменятся.</p>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./js/app.js?v=beta-1.94"></script>
+  <script type="module" src="./js/app.js?v=beta-1.95"></script>
 </body>
 </html>
