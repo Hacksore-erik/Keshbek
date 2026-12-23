@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.93";
-import { loadState, saveState } from "./storage.js?v=beta-1.93";
-import { recognizeImage } from "./ocr.js?v=beta-1.93";
-import { parseOffers } from "./parser.js?v=beta-1.93";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.93";
+import { BANKS } from "./config.js?v=beta-1.94";
+import { loadState, saveState } from "./storage.js?v=beta-1.94";
+import { recognizeImage } from "./ocr.js?v=beta-1.94";
+import { parseOffers } from "./parser.js?v=beta-1.94";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.94";
 
 const state = loadState();
 
@@ -40,6 +40,7 @@ function clearDiagnosticJournal() {
     localStorage.removeItem(DIAG_KEY);
     button.textContent = "Журнал очищен";
     button.disabled = true;
+    updateAdminStatus();
     const downloadButton = $("#downloadDiagnosticJournal");
     if (downloadButton) downloadButton.textContent = "Скачать пустой журнал";
   } catch {
@@ -49,7 +50,7 @@ function clearDiagnosticJournal() {
 
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.93",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.94",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -237,6 +238,8 @@ function updateAccountCard() {
   setAuthStatus(authVerified);
   const logoutButton = $("#logoutAccountButton");
   if (logoutButton) logoutButton.hidden = choice !== "yandex";
+  const hint = $("#profileLoginHint");
+  if (hint) hint.hidden = choice === "yandex" && authVerified;
   if (choice === "yandex") {
     let account = {};
     try { account = JSON.parse(localStorage.getItem("cashbackus:profile:v1") || "{}"); } catch {}
@@ -245,9 +248,9 @@ function updateAccountCard() {
     subtitle.textContent = account.email || "Аккаунт Яндекс";
     if (avatar) avatar.textContent = [...name.trim()][0]?.toLocaleUpperCase("ru") || "Я";
   } else {
-    title.textContent = "Создать аккаунт";
-    subtitle.textContent = "Войти через Яндекс и сохранить свои данные";
-    if (avatar) avatar.textContent = "+";
+    title.textContent = "Войти через Яндекс";
+    subtitle.textContent = "Сохраните категории и настройки на всех устройствах";
+    if (avatar) avatar.textContent = "Я";
   }
 }
 function initOptionalAuth() {
@@ -617,6 +620,7 @@ function setPage(page) {
   $("main").hidden = !home;
   $("#historyPage").hidden = page !== "history";
   $("#profilePage").hidden = page !== "profile";
+  $("#adminPage").hidden = page !== "admin";
   document.querySelectorAll(".nav-item[data-page]").forEach(item => item.classList.toggle("active", item.dataset.page === page));
   if (home) window.scrollTo({top:0,behavior:"instant"});
   if (page === "offers") $("#selectedCategories").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -624,6 +628,18 @@ function setPage(page) {
 }
 document.querySelectorAll(".nav-item[data-page]").forEach(item => item.addEventListener("click", () => setPage(item.dataset.page)));
 $("#profileButton").addEventListener("click", () => setPage("profile"));
+$("#openAdminButton")?.addEventListener("click", () => { setPage("admin"); updateAdminStatus(); updateDiagnosticJournalMeta(); });
+$("#closeAdminPage")?.addEventListener("click", () => setPage("profile"));
+function updateAdminStatus() {
+  const auth = $("#adminAuthState"), sync = $("#adminSyncState");
+  if (auth) auth.textContent = authVerified ? "Подтверждена" : (authConnectionIssue ? "Нет связи" : "Не выполнена");
+  if (sync) sync.textContent = cloudSyncReady ? "Подключена" : "Ожидает подключения";
+}
+function updateDiagnosticJournalMeta() {
+  const node = $("#diagnosticJournalMeta"); if (!node) return;
+  let entries = []; try { entries = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]"); } catch {}
+  node.textContent = entries.length ? `${entries.length} записей · последняя: ${new Date(entries.at(-1).time).toLocaleString("ru-RU")}` : "Записей пока нет";
+}
 document.querySelectorAll("[data-profile-action]").forEach(item => item.addEventListener("click", () => {
   if (item.dataset.profileAction === "bank-settings") {
     openReminderSettings();
@@ -729,7 +745,8 @@ $("#saveReminderSettings").addEventListener("click", () => {
 // Process the OAuth callback before rendering the main application.
 initOptionalAuth();
 $("#downloadDiagnosticJournal")?.addEventListener("click", downloadDiagnosticJournal);
-$("#clearDiagnosticJournal")?.addEventListener("click", clearDiagnosticJournal);
+$("#downloadDiagnosticJournal")?.addEventListener("click", updateDiagnosticJournalMeta);
+$("#clearDiagnosticJournal")?.addEventListener("click", () => { clearDiagnosticJournal(); updateDiagnosticJournalMeta(); });
 $("#runConnectionDiagnostic")?.addEventListener("click", runConnectionDiagnostic);
 // Start session verification before any UI refresh can interrupt startup.
 const authStartup = (new URLSearchParams(window.location.search).get("auth") === "success" || localStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_CHOICE_KEY) === "yandex")
