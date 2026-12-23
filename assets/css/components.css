@@ -1104,7 +1104,7 @@ body.entry-open .bottom-nav { display:none; }
 .share-collection-button span{font-size:17px}
 .share-collection-button:disabled{opacity:.65}
 
-/* beta 2.0 — subscription management */
+/* beta 2.01 — subscription management */
 .subscriptions-page{padding:10px 0 28px;color:#2d2040}
 .subscriptions-hero{position:relative;display:flex;align-items:center;min-height:145px;margin:0 0 12px;padding:14px 12px 18px 17px;overflow:hidden}
 .subscriptions-hero__copy{position:relative;z-index:1;max-width:70%}
@@ -1148,3 +1148,63 @@ body.entry-open .bottom-nav { display:none; }
 .subscription-form-page .field-label{margin-top:7px}
 .subscription-form-page .full-button{width:100%;margin-top:8px}
 @media(max-width:380px){.subscriptions-hero{min-height:130px}.subscriptions-mascot{width:36%;height:130px}.subscriptions-summary{padding:13px 5px}.subscriptions-summary>div{padding:0 6px}.subscriptions-summary span{font-size:9px}.subscription-row{gap:8px;padding:9px}.subscription-row__icon{width:37px;height:37px;flex-basis:37px}}
+
+/* beta 2.01 — subscription screen and editor refinement */
+.subscriptions-page{padding:8px 0 34px}
+.subscriptions-hero{min-height:156px;margin:0 0 8px;padding:12px 8px 16px 16px;border-radius:22px;background:linear-gradient(112deg,#fbf8ff 0%,#f5edff 58%,#fff5fb 100%);box-shadow:inset 0 0 0 1px rgba(151,111,196,.08)}
+.subscriptions-hero__copy{max-width:67%}
+.subscriptions-hero .eyebrow{font-size:9px;letter-spacing:1.3px}
+.subscriptions-hero h1{font-size:32px;line-height:1.05;margin-bottom:8px}
+.subscriptions-hero__copy>p:last-child{font-size:11.5px;line-height:1.5;max-width:225px}
+.subscriptions-mascot{z-index:1;right:4px;bottom:0;width:38%;max-width:160px;height:150px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 10px rgba(85,44,130,.13))}
+.subscriptions-summary{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;min-height:116px;margin:0 0 22px;padding:17px 18px;border:1px solid rgba(255,255,255,.3);border-radius:23px;background:linear-gradient(115deg,#8538d0 0%,#9b4cdb 56%,#cf4fc9 100%);box-shadow:0 10px 24px rgba(126,55,184,.2)}
+.subscriptions-summary__main{display:grid;gap:5px;min-width:0}
+.subscriptions-summary__main>span{font-size:11px;opacity:.9}
+.subscriptions-summary__main>strong{font-size:30px;line-height:1.1;letter-spacing:-1px}
+.subscriptions-summary__main>small{font-size:10px;opacity:.88}
+.subscriptions-summary__main>small b{font-size:12px}
+.subscriptions-summary__next{display:flex;align-items:center;gap:8px;max-width:135px;padding:10px;border-radius:15px;background:rgba(255,255,255,.15)}
+.subscriptions-summary__calendar{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.17);font-size:19px}
+.subscriptions-summary__next>div{display:grid;gap:4px;min-width:0}
+.subscriptions-summary__next small{font-size:9px;line-height:1.25;opacity:.9}
+.subscriptions-summary__next strong{font-size:12px;line-height:1.2}
+.subscriptions-section-heading{margin:22px 3px 11px}
+.subscriptions-section-heading h2{font-size:18px;font-weight:780}
+.subscription-list{gap:9px}
+.subscription-row{min-height:76px;padding:11px 12px;border-radius:19px;box-shadow:0 4px 13px rgba(64,39,92,.045)}
+.subscription-row__icon{width:43px;height:43px;flex-basis:43px;border-radius:15px}
+.subscription-row__main strong{font-size:12.5px}
+.subscription-row__main small{font-size:10px}
+.subscription-row__price>strong{font-size:13px}
+.subscriptions-empty{padding:22px 18px;background:linear-gradient(135deg,#fff,#faf6ff)}
+.subscription-reminder{margin-top:19px;padding:14px;border-radius:18px}
+.subscriptions-add-button{min-height:55px;font-size:15px;letter-spacing:-.15px}
+.subscription-form-page{min-height:calc(100dvh - 70px);padding:10px 0 32px;background:linear-gradient(180deg,#faf7ff 0%,#fff 42%)}
+.subscription-form-shell{width:100%;max-width:520px;margin:0 auto;padding:0 2px 24px}
+.subscription-form-top{display:flex;align-items:center;gap:13px;margin:4px 0 20px}
+.subscription-form-back{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #e9e0f2;border-radius:15px;background:#fff;color:#7041a6;font-size:27px;line-height:1;box-shadow:0 3px 10px rgba(70,42,100,.05)}
+.subscription-form-top .eyebrow{margin:0 0 4px;color:#9879b9;font-size:9px;font-weight:850;letter-spacing:1.2px}
+.subscription-form-top h1{margin:0;color:#30223f;font-size:25px;letter-spacing:-.8px}
+.subscription-form-intro{display:flex;align-items:center;gap:11px;margin:0 0 15px;padding:13px;border:1px solid #eadff7;border-radius:17px;background:linear-gradient(110deg,#f3eaff,#fff7fc)}
+.subscription-form-intro__icon{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:13px;background:#fff;color:#944fd0;font-size:20px;box-shadow:0 3px 9px rgba(100,65,140,.08)}
+.subscription-form-intro>div{display:grid;gap:3px}
+.subscription-form-intro strong{font-size:12px;color:#49345e}
+.subscription-form-intro small{font-size:10px;line-height:1.4;color:#82748f}
+.subscription-form-card{padding:4px 15px;border:1px solid #ece5f3;border-radius:21px;background:#fff;box-shadow:0 7px 22px rgba(70,44,100,.055)}
+.subscription-field{display:grid;gap:8px;padding:14px 0}
+.subscription-field>span{color:#665775;font-size:11px;font-weight:750}
+.subscription-field>span small{margin-left:4px;color:#a49aaa;font-size:9px;font-weight:500}
+.subscription-field input,.subscription-field select{width:100%;min-height:43px;padding:0 12px;border:1px solid #e9e2f0;border-radius:12px;outline:none;background:#fbfaff;color:#322541;font:inherit;font-size:13px;box-sizing:border-box}
+.subscription-field input:focus,.subscription-field select:focus{border-color:#b78cde;box-shadow:0 0 0 3px rgba(151,93,207,.1)}
+.subscription-field input::placeholder{color:#b4aabb}
+.subscription-form-divider{height:1px;background:#f0ebf4}
+.subscription-form-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.subscription-price-input{position:relative}
+.subscription-price-input input{padding-right:35px}
+.subscription-price-input b{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#8e7d9d;font-size:13px}
+.subscription-form-actions{display:grid;gap:9px;margin-top:17px}
+.subscription-form-actions .subscriptions-add-button{margin:0}
+.subscription-delete-button{min-height:44px;border:1px solid #f1dce3;border-radius:14px;background:#fff7f8;color:#ad5369;font:inherit;font-size:12px;font-weight:750}
+.subscription-delete-button[hidden]{display:none}
+.subscription-form-footnote{max-width:340px;margin:12px auto;color:#988da2;font-size:9.5px;line-height:1.5;text-align:center}
+@media(max-width:380px){.subscriptions-hero{min-height:140px;padding-left:13px}.subscriptions-mascot{width:36%;height:136px}.subscriptions-summary{padding:14px 12px;gap:7px}.subscriptions-summary__main>strong{font-size:26px}.subscriptions-summary__next{padding:8px;gap:6px;max-width:119px}.subscription-form-two{gap:8px}.subscription-form-card{padding-left:12px;padding-right:12px}}
