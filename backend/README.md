@@ -15,7 +15,7 @@ Backend приложения «Кэшбекус»: авторизация чер
 | --- | --- |
 | `YANDEX_CLIENT_ID` | OAuth application Client ID |
 | `YANDEX_CLIENT_SECRET` | OAuth application Client Secret |
-| `YDB_CONNECTION_STRING` | Full YDB connection string from the database Connection section |
+| `YDB_CONNECTION_STRING` | Full YDB connection string from the database Connection section |\n| `YDB_SERVICE_ACCOUNT_KEY_JSON` | Full authorized-key JSON for a service account with access to the YDB database. Store as a secret environment variable in the Serverless Container revision. Alternatively use `YDB_SERVICE_ACCOUNT_KEY_FILE_CREDENTIALS` with a mounted key-file path. |
 
 ## Recommended environment variables
 
@@ -53,7 +53,7 @@ Required access: `login:info` and `login:email`.
 
 ## Database
 
-The service uses the attached Yandex service account via metadata credentials. The first initialization creates the `users` and `user_settings` tables if they do not exist. Initialization is safe to repeat and does not delete existing data.
+The service uses a Yandex Cloud service-account authorized key and automatically refreshes IAM tokens. Serverless Containers do not support the YDB metadata-auth flow used by VMs and Cloud Functions; do not rely on `MetadataCredentialsProvider` here. The first initialization creates the `users` and `user_settings` tables if they do not exist. Initialization is safe to repeat and does not delete existing data.
 
 After deploying the new image, check `GET /ready`. It must return HTTP 200 and `{"ok":true,"database":"connected"}`.
 
