@@ -70,9 +70,11 @@ export async function initializeSchema() {
       updated_at Timestamp NOT NULL,
       PRIMARY KEY (user_id)
     )`;
-    await client`CREATE TABLE IF NOT EXISTS user_settings (
+    // Store serialized app state as Utf8 JSON. This avoids JsonDocument
+    // parameter inference issues in the serverless YDB query path.
+    await client`CREATE TABLE IF NOT EXISTS user_settings_v2 (
       user_id Utf8 NOT NULL,
-      settings_json JsonDocument NOT NULL,
+      settings_json Utf8 NOT NULL,
       updated_at Timestamp NOT NULL,
       PRIMARY KEY (user_id)
     )`;
@@ -100,20 +102,20 @@ export async function upsertYandexUser(user) {
 export async function getUserState(userId) {
   await initializeSchema();
   const client = await getDatabase();
-  const result = await client`SELECT settings_json FROM user_settings WHERE user_id = ${userId}`;
+  const result = await client`SELECT settings_json FROM user_settings_v2 WHERE user_id = ${userId}`;
   const row = result?.[0]?.[0];
   if (!row?.settings_json) return null;
-  const value = row.settings_json;
-  if (typeof value === "string") return JSON.parse(value);
-  return value;
+  return typeof row.settings_json === "string"
+    ? JSON.parse(row.settings_json)
+    : row.settings_json;
 }
 
 export async function saveUserState(userId, state) {
   await initializeSchema();
   const client = await getDatabase();
   const payload = JSON.stringify(state);
-  await client`UPSERT INTO user_settings (user_id, settings_json, updated_at)
-    VALUES (${userId}, CAST(${payload} AS JsonDocument), CurrentUtcTimestamp())`;
+  await client`UPSERT INTO user_settings_v2 (user_id, settings_json, updated_at)
+    VALUES (${userId}, ${payload}, CurrentUtcTimestamp())`;
 }
 
 export async function closeDatabase() {
