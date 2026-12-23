@@ -49,7 +49,7 @@ function clearDiagnosticJournal() {
 
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.91",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.92",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -159,9 +159,9 @@ async function initializeCloudAccount() {
     setAuthStatus(true);
     updateAccountCard();
 
-    // Enable cloud writes as soon as the session is verified. A failed
-    // initial read must not silently disable all future saves.
-    cloudSyncReady = true;
+    // Do not enable cloud writes until the initial read/migration succeeds.
+    // This prevents a local edit from overwriting data while the first read is pending.
+    cloudSyncReady = false;
 
     try {
       const remote = await cloudRequest("/api/state/read", { body: JSON.stringify({ operation: "read" }) });
@@ -172,6 +172,7 @@ async function initializeCloudAccount() {
           reminderSettings: remote.state.reminderSettings || state.reminderSettings,
           bankUpdatedPeriods: remote.state.bankUpdatedPeriods || {}
         });
+        if (!saveState(state)) throw new Error("cloud_state_local_cache_failed");
         recordDiagnostic("cloud_state_loaded", "Данные загружены из облака", { offers: state.offers.length, history: state.history.length });
         showToast("Данные аккаунта загружены.");
       } else {
@@ -187,14 +188,18 @@ async function initializeCloudAccount() {
           showToast("Аккаунт подключён. Добавьте категории — они сохранятся в облако.");
         }
       }
+      cloudSyncReady = true;
+      if (cloudSyncPending) syncStateNow();
       refresh();
     } catch (readError) {
       console.warn("[cloud] state_load_failed", readError.message);
-      showToast("Аккаунт Яндекс подключён, но загрузить данные пока не удалось.");
+      cloudSyncReady = false;
+      recordDiagnostic("cloud_state_read_failed", readError.message || "state_read_failed", { endpoint: "/api/state/read" });
+      showToast("Не удалось загрузить данные из облака. Локальные данные сохранены; синхронизация повторится при восстановлении связи.");
     }
 
-    // Do not overwrite remote state immediately after a failed read.
-    // Future user edits are still sent because cloudSyncReady remains true.
+    // If the initial read fails, keep cloud writes disabled. The next online
+    // event or page restore retries initialization before any cloud write.
   } catch (error) {
     cloudSyncReady = false;
     const networkFailure = error instanceof TypeError || /load failed|failed to fetch|networkerror/i.test(String(error?.message || ""));
@@ -739,8 +744,8 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 }));
 
 // Re-render saved cashback after the page becomes visible again.
-window.addEventListener("pageshow", () => { refresh(); if (localStorage.getItem(AUTH_SESSION_KEY) && !authVerified) initializeCloudAccount(); });
-window.addEventListener("online", () => { if (localStorage.getItem(AUTH_SESSION_KEY) && !authVerified) initializeCloudAccount(); });
+window.addEventListener("pageshow", () => { refresh(); if (localStorage.getItem(AUTH_SESSION_KEY) && (!authVerified || !cloudSyncReady)) initializeCloudAccount(); });
+window.addEventListener("online", () => { if (localStorage.getItem(AUTH_SESSION_KEY) && (!authVerified || !cloudSyncReady)) initializeCloudAccount(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 
 (() => {
