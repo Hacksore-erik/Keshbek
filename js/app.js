@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.99";
-import { loadState, saveState } from "./storage.js?v=beta-1.99";
-import { recognizeImage } from "./ocr.js?v=beta-1.99";
-import { parseOffers } from "./parser.js?v=beta-1.99";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.99";
+import { BANKS } from "./config.js?v=beta-2.0";
+import { loadState, saveState } from "./storage.js?v=beta-2.0";
+import { recognizeImage } from "./ocr.js?v=beta-2.0";
+import { parseOffers } from "./parser.js?v=beta-2.0";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-2.0";
 
 const state = loadState();
 
@@ -50,7 +50,7 @@ function clearDiagnosticJournal() {
 
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.99",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 2.0",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -609,6 +609,61 @@ $("#clearHistoryButton").addEventListener("click", () => {
 
 $("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; activeCategory = "Все"; refresh(); });
 $("#resetCategoryButton").addEventListener("click", () => { activeCategory = "Все"; refresh(); });
+
+/* beta 2.0 — personal subscription tracker */
+let editingSubscriptionId = null;
+const subscriptionMoney = value => new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(Number(value)||0) + " ₽";
+const subscriptionDate = value => { const d = new Date(value+"T12:00:00"); return Number.isNaN(d.getTime()) ? "Дата не указана" : d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"}); };
+function subscriptionMonthly(item) {
+  const price=Number(item.price)||0;
+  return item.period==="year" ? price/12 : item.period==="week" ? price*52/12 : price;
+}
+function renderSubscriptions() {
+  const items=(state.subscriptions||[]).filter(x=>x.active!==false).slice().sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+  const monthly=items.reduce((sum,item)=>sum+subscriptionMonthly(item),0);
+  $("#subscriptionsCount").textContent=String(items.length);
+  $("#subscriptionsMonthly").textContent=subscriptionMoney(monthly);
+  $("#subscriptionsNext").textContent=items[0] ? subscriptionDate(items[0].nextDate).replace(" ","\u00a0") : "—";
+  const row=item=>`<button class="subscription-row" type="button" data-subscription-id="${item.id}"><span class="subscription-row__icon">${(item.name||"•").trim().charAt(0).toUpperCase()}</span><span class="subscription-row__main"><strong>${escapeSubscriptionText(item.name)}</strong><small>${subscriptionDate(item.nextDate)} · ${item.period==="year"?"раз в год":item.period==="week"?"раз в неделю":"ежемесячно"}</small></span><span class="subscription-row__price"><strong>${subscriptionMoney(item.price)}</strong><small class="subscription-status ${daysUntil(item.nextDate)<=3?"is-soon":""}">${daysUntil(item.nextDate)<=3?"Скоро":"Активна"}</small></span><span class="subscription-row__chevron">›</span></button>`;
+  $("#subscriptionsSoon").innerHTML=items.filter(x=>daysUntil(x.nextDate)<=7).slice(0,3).map(row).join("") || '<div class="subscriptions-empty">Ближайших списаний нет. Добавьте подписку, чтобы ничего не забыть.</div>';
+  $("#subscriptionsList").innerHTML=items.map(row).join("") || '<div class="subscriptions-empty">Пока нет подписок — добавьте первую.</div>';
+  $("#subscriptionRemindersToggle").checked=state.subscriptionReminders!==false;
+  document.querySelectorAll("[data-subscription-id]").forEach(node=>node.addEventListener("click",()=>openSubscriptionForm(node.dataset.subscriptionId)));
+}
+function escapeSubscriptionText(value) { return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+function daysUntil(value) { const d=new Date(value+"T00:00:00"); return Math.ceil((d-Date.now())/86400000); }
+function persistSubscriptions() { if(!saveState(state)){showToast("Не удалось сохранить подписки.");return false;} queueCloudSync(); renderSubscriptions(); return true; }
+function openSubscriptionForm(id=null) {
+  editingSubscriptionId=id;
+  const item=(state.subscriptions||[]).find(x=>x.id===id);
+  $("#subscriptionFormTitle").textContent=item?"Изменить подписку":"Добавить подписку";
+  $("#subscriptionName").value=item?.name||""; $("#subscriptionPrice").value=item?.price??"";
+  $("#subscriptionPeriod").value=item?.period||"month"; $("#subscriptionNextDate").value=item?.nextDate||new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+  $("#subscriptionNote").value=item?.note||""; $("#deleteSubscriptionButton").hidden=!item;
+  setPage("subscription-form");
+}
+$("#addSubscriptionButton").addEventListener("click",()=>openSubscriptionForm());
+$("#closeSubscriptionForm").addEventListener("click",()=>setPage("subscriptions"));
+$("#saveSubscriptionButton").addEventListener("click",()=>{
+  const name=$("#subscriptionName").value.trim(),price=Number($("#subscriptionPrice").value),nextDate=$("#subscriptionNextDate").value;
+  if(!name||!Number.isFinite(price)||price<=0||!nextDate){showToast("Заполните название, стоимость и дату списания.");return;}
+  const item={id:editingSubscriptionId||("sub-"+Date.now()),name,price,period:$("#subscriptionPeriod").value,nextDate,note:$("#subscriptionNote").value.trim(),active:true};
+  state.subscriptions=state.subscriptions||[];
+  const index=state.subscriptions.findIndex(x=>x.id===item.id);
+  if(index>=0)state.subscriptions[index]=item;else state.subscriptions.push(item);
+  if(persistSubscriptions())setPage("subscriptions");
+});
+$("#deleteSubscriptionButton").addEventListener("click",()=>{
+  if(!editingSubscriptionId)return;
+  state.subscriptions=(state.subscriptions||[]).filter(x=>x.id!==editingSubscriptionId);
+  if(persistSubscriptions())setPage("subscriptions");
+});
+$("#subscriptionRemindersToggle").addEventListener("change",event=>{
+  state.subscriptionReminders=event.target.checked;
+  persistSubscriptions();
+});
+$("#showAllSubscriptions").addEventListener("click",()=>$("#subscriptionsList").scrollIntoView({behavior:"smooth",block:"start"}));
+
 function setPage(page) {
   // A navigation change must close every secondary screen before showing the target.
   ["addMethodDialog","reviewDialog","quickEntryPage","reminderSettingsPage","comparePage"].forEach(id => {
@@ -621,10 +676,13 @@ function setPage(page) {
   $("#historyPage").hidden = page !== "history";
   $("#profilePage").hidden = page !== "profile";
   $("#adminPage").hidden = page !== "admin";
+  $("#subscriptionsPage").hidden = page !== "subscriptions";
+  $("#subscriptionFormPage").hidden = page !== "subscription-form";
   document.querySelectorAll(".nav-item[data-page]").forEach(item => item.classList.toggle("active", item.dataset.page === page));
   if (home) window.scrollTo({top:0,behavior:"instant"});
   if (page === "offers") $("#selectedCategories").scrollIntoView({ behavior: "smooth", block: "start" });
   if (page === "cashback") $("#offerList").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (page === "subscriptions") renderSubscriptions();
 }
 document.querySelectorAll(".nav-item[data-page]").forEach(item => item.addEventListener("click", () => setPage(item.dataset.page)));
 $("#profileButton").addEventListener("click", () => setPage("profile"));
@@ -802,7 +860,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
   restart();
 })();
 
-// beta 1.99 — shareable cashback collection card (local-only, no bank connection)
+// beta 2.0 — shareable cashback collection card (local-only, no bank connection)
 function roundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
 }
