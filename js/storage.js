@@ -3,7 +3,7 @@ import { STORAGE_KEY } from "./config.js";
 const EMPTY_STATE = () => ({
   offers: [], history: [],
   reminderSettings: { enabled: true, defaultDay: 25, banks: {} },
-  bankUpdatedPeriods: {}
+  bankUpdatedPeriods: {}, subscriptions: [], subscriptionReminders: true
 });
 
 function normalizeState(value) {
@@ -23,7 +23,9 @@ function normalizeState(value) {
       defaultDay: Math.min(28, Math.max(1, Number(value.reminderSettings?.defaultDay) || 25)),
       banks: value.reminderSettings?.banks && typeof value.reminderSettings.banks === "object" ? value.reminderSettings.banks : {}
     },
-    bankUpdatedPeriods: value.bankUpdatedPeriods && typeof value.bankUpdatedPeriods === "object" ? value.bankUpdatedPeriods : {}
+    bankUpdatedPeriods: value.bankUpdatedPeriods && typeof value.bankUpdatedPeriods === "object" ? value.bankUpdatedPeriods : {},
+    subscriptions: Array.isArray(value.subscriptions) ? value.subscriptions.filter(item => item && typeof item.name === "string" && Number.isFinite(Number(item.price)) && typeof item.nextDate === "string") : [],
+    subscriptionReminders: value.subscriptionReminders !== false
   };
 }
 
