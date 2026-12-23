@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-1.97";
-import { loadState, saveState } from "./storage.js?v=beta-1.97";
-import { recognizeImage } from "./ocr.js?v=beta-1.97";
-import { parseOffers } from "./parser.js?v=beta-1.97";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.97";
+import { BANKS } from "./config.js?v=beta-1.98";
+import { loadState, saveState } from "./storage.js?v=beta-1.98";
+import { recognizeImage } from "./ocr.js?v=beta-1.98";
+import { parseOffers } from "./parser.js?v=beta-1.98";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-1.98";
 
 const state = loadState();
 
@@ -50,7 +50,7 @@ function clearDiagnosticJournal() {
 
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 1.97",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 1.98",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
