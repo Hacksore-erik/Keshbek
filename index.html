@@ -7,17 +7,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Кэшбекус">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="./assets/images/logo/Newicon.PNG?v=beta-1.99">
-  <link rel="icon" type="image/png" href="./assets/images/logo/Newicon.PNG?v=beta-1.99">
+  <link rel="apple-touch-icon" href="./assets/images/logo/Newicon.PNG?v=beta-2.0">
+  <link rel="icon" type="image/png" href="./assets/images/logo/Newicon.PNG?v=beta-2.0">
   <meta name="description" content="Кэшбекус — все банковские предложения в одном месте">
   <link rel="preload" as="image" href="./assets/images/loading-background.webp" fetchpriority="high">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin>
   <title>Кэшбекус</title>
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-1.99">
-  <link rel="stylesheet" href="./assets/css/base.css?v=beta-1.99">
-  <link rel="stylesheet" href="./assets/css/components.css?v=beta-1.99">
-  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-1.99">
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=beta-2.0">
+  <link rel="stylesheet" href="./assets/css/base.css?v=beta-2.0">
+  <link rel="stylesheet" href="./assets/css/components.css?v=beta-2.0">
+  <link rel="stylesheet" href="./assets/css/responsive.css?v=beta-2.0">
 </head>
 <body>
   <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite">
@@ -26,7 +26,7 @@
   </div>
   <section class="auth-welcome" id="authWelcome" hidden aria-labelledby="authWelcomeTitle">
     <div class="auth-welcome__content">
-      <div class="auth-welcome__brand"><img src="./assets/images/logo/Newicon.PNG?v=beta-1.99" alt="Кэшбекус"><span>Кэшбекус</span><small>beta 1.99</small></div>
+      <div class="auth-welcome__brand"><img src="./assets/images/logo/Newicon.PNG?v=beta-2.0" alt="Кэшбекус"><span>Кэшбекус</span><small>beta 2.0</small></div>
       <div class="auth-welcome__hero"><div class="auth-welcome__spark">✦</div><h1 id="authWelcomeTitle">Ваш кэшбэк.<br>Всё в одном месте.</h1><p>Собирайте категории разных банков, следите за выгодой и ничего не забывайте.</p></div>
       <div class="auth-welcome__benefits"><div><span>✦</span><p><strong>Все банки рядом</strong><small>Категории в одном удобном месте</small></p></div><div><span>⌁</span><p><strong>Быстрое добавление</strong><small>По скриншоту или вручную</small></p></div><div><span>♡</span><p><strong>Ваши данные под контролем</strong><small>Аккаунт можно создать позже</small></p></div></div>
       <button class="auth-yandex-button" id="welcomeYandexButton" type="button"><span class="auth-yandex-mark">Я</span> Войти через Яндекс</button>
@@ -37,7 +37,7 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Кэшбекус">
-        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 1.99</span>
+        <span class="brand-name">Кэшбекус</span><span class="brand-version">beta 2.0</span>
       </a>
       <button class="icon-button" id="profileButton" aria-label="Профиль">Э</button>
     </header>
@@ -89,6 +89,36 @@
         <input id="screenshotInput" type="file" accept="image/*" multiple hidden>
       </section>
     </main>
+    <section class="app-page subscriptions-page" id="subscriptionsPage" hidden>
+      <div class="subscriptions-hero">
+        <div class="subscriptions-hero__copy"><p class="eyebrow">КЭШБЕКУС ПОМОГАЕТ</p><h1>Подписки</h1><p>Управляй своими подписками, расходами и напоминаниями</p></div>
+        <img class="subscriptions-mascot" src="./assets/images/logo/cashbackus-mascot.png" alt="" aria-hidden="true">
+      </div>
+      <section class="subscriptions-summary" aria-label="Сводка подписок">
+        <div><span>Активных подписок</span><strong id="subscriptionsCount">0</strong></div>
+        <div><span>Всего в месяц</span><strong id="subscriptionsMonthly">0 ₽</strong></div>
+        <div><span>Ближайшее списание</span><strong id="subscriptionsNext">—</strong></div>
+      </section>
+      <div class="subscriptions-section-heading"><h2>Скоро спишется</h2><button class="text-button" id="showAllSubscriptions">Смотреть все ›</button></div>
+      <section class="subscription-list subscription-list--soon" id="subscriptionsSoon"></section>
+      <div class="subscriptions-section-heading"><h2>Все подписки</h2></div>
+      <section class="subscription-list" id="subscriptionsList"></section>
+      <section class="subscription-reminder"><span class="subscription-reminder__icon">♧</span><div><strong>Напоминания о списаниях</strong><small>Напоминать за 2 дня</small></div><label class="subscription-switch"><input id="subscriptionRemindersToggle" type="checkbox" checked><span></span></label></section>
+      <button class="subscriptions-add-button" id="addSubscriptionButton" type="button">＋ Добавить подписку</button>
+      <p class="subscriptions-footnote">Даты и суммы вы указываете сами. Кэшбекус не подключается к банковским счетам.</p>
+    </section>
+    <section class="app-page subscription-form-page" id="subscriptionFormPage" hidden>
+      <div class="entry-page-inner">
+        <div class="entry-page-top"><button class="entry-back" id="closeSubscriptionForm" type="button">‹</button><div><p class="eyebrow">МОИ РАСХОДЫ</p><h1 id="subscriptionFormTitle">Добавить подписку</h1></div></div>
+        <label class="field-label" for="subscriptionName">Название сервиса</label><input class="field" id="subscriptionName" maxlength="60" placeholder="Например, онлайн-кинотеатр">
+        <label class="field-label" for="subscriptionPrice">Стоимость, ₽</label><input class="field" id="subscriptionPrice" type="number" min="0" step="1" inputmode="decimal" placeholder="399">
+        <label class="field-label" for="subscriptionPeriod">Период оплаты</label><select class="field" id="subscriptionPeriod"><option value="month">Каждый месяц</option><option value="year">Каждый год</option><option value="week">Каждую неделю</option></select>
+        <label class="field-label" for="subscriptionNextDate">Следующее списание</label><input class="field" id="subscriptionNextDate" type="date">
+        <label class="field-label" for="subscriptionNote">Заметка (необязательно)</label><input class="field" id="subscriptionNote" maxlength="120" placeholder="Например, семейный тариф">
+        <button class="primary-button full-button" id="saveSubscriptionButton" type="button">Сохранить подписку</button>
+        <button class="secondary-button full-button" id="deleteSubscriptionButton" type="button" hidden>Удалить подписку</button>
+      </div>
+    </section>
     <section class="app-page" id="historyPage" hidden>
       <div class="page-title-row"><h1>История</h1><button class="text-button" id="clearHistoryButton">Очистить</button></div>
       <section id="historyList" class="history-list"></section>
@@ -119,21 +149,21 @@
           <button class="profile-menu-item profile-menu-item--logout" id="logoutAccountButton" type="button" hidden><span class="profile-menu-icon">↪</span><span><strong>Выйти из аккаунта</strong></span><span class="profile-menu-arrow">›</span></button>
         </section>
       </div>
-      <section class="profile-promo profile-promo-image" aria-label="Кэшбекус — Всё под контролем"><img src="assets/images/banners/profile-banner.png.PNG?v=beta-1.99" alt="Кэшбекус. Всё под контролем. Управляйте банками, категориями и своими предложениями в одном месте."></section>
-      <div class="profile-version">Кэшбекус <span>beta 1.99</span></div>
+      <section class="profile-promo profile-promo-image" aria-label="Кэшбекус — Всё под контролем"><img src="assets/images/banners/profile-banner.png.PNG?v=beta-2.0" alt="Кэшбекус. Всё под контролем. Управляйте банками, категориями и своими предложениями в одном месте."></section>
+      <div class="profile-version">Кэшбекус <span>beta 2.0</span></div>
     </section>
     <section class="app-page admin-page" id="adminPage" hidden>
       <div class="page-title-row"><button class="text-button" id="closeAdminPage" type="button">‹ Профиль</button><h1>Админка</h1><span></span></div>
       <p class="admin-page__intro">Служебные инструменты для проверки работы приложения. Журнал хранится только на этом устройстве.</p>
       <section class="diagnostic-card"><div class="diagnostic-card__copy"><strong>Проверка соединения</strong><p>Проверим доступ к API и подтверждение сессии.</p></div><button class="secondary-button" id="runConnectionDiagnostic" type="button">Проверить соединение</button><p id="connectionDiagnosticResult" class="diagnostic-result" role="status" aria-live="polite">Проверка ещё не запускалась.</p></section>
       <section class="diagnostic-card"><div class="diagnostic-card__copy"><strong>Журнал ошибок</strong><p>Скачайте журнал с номерами записей, чтобы передать его для диагностики.</p></div><div class="admin-log-meta" id="diagnosticJournalMeta">Журнал приложения</div><button class="primary-button" id="downloadDiagnosticJournal" type="button">Скачать журнал</button><button class="secondary-button" id="clearDiagnosticJournal" type="button">Очистить журнал</button><small>Пароли, OAuth-токены и содержимое банковских данных не записываются.</small></section>
-      <section class="admin-status-card"><strong>Состояние приложения</strong><div><span>Авторизация</span><b id="adminAuthState">Проверяется</b></div><div><span>Облачная синхронизация</span><b id="adminSyncState">Не активна</b></div><div><span>Версия</span><b>beta 1.99</b></div></section>
+      <section class="admin-status-card"><strong>Состояние приложения</strong><div><span>Авторизация</span><b id="adminAuthState">Проверяется</b></div><div><span>Облачная синхронизация</span><b id="adminSyncState">Не активна</b></div><div><span>Версия</span><b>beta 2.0</b></div></section>
     </section>
     <nav class="bottom-nav" aria-label="Основная навигация">
       <button class="nav-item active" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
       <button class="nav-item" data-page="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Категории</button>
       <button class="nav-add-button" id="navAddButton" aria-label="Добавить категорию"><span>+</span></button>
-      <button class="nav-item" data-page="cashback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V9a2 2 0 0 1 2-2Z"/><path d="m9 15 6-6M9 9h.01M15 15h.01"/></svg>Кэшбек</button>
+      <button class="nav-item" data-page="subscriptions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h7"/></svg>Подписки</button>
       <button class="nav-item" data-page="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>История</button>
     </nav>
   </div>
@@ -150,7 +180,7 @@
       <button class="nav-item" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
       <button class="nav-item" data-page="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Категории</button>
       <button class="nav-add-button active" id="methodNavAddButton" aria-label="Добавить категорию"><span>+</span></button>
-      <button class="nav-item" data-page="cashback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V9a2 2 0 0 1 2-2Z"/><path d="m9 15 6-6M9 9h.01M15 15h.01"/></svg>Кэшбек</button>
+      <button class="nav-item" data-page="subscriptions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h7"/></svg>Подписки</button>
       <button class="nav-item" data-page="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>История</button>
     </nav>
   </section>
@@ -220,6 +250,6 @@
     <p class="settings-footnote">До подтверждения действующие категории не изменятся.</p>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./js/app.js?v=beta-1.99"></script>
+  <script type="module" src="./js/app.js?v=beta-2.0"></script>
 </body>
 </html>
