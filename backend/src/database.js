@@ -1,6 +1,6 @@
 import { Driver } from "@ydbjs/core";
 import { query } from "@ydbjs/query";
-import { MetadataCredentialsProvider } from "@ydbjs/auth/metadata";
+import { ServiceAccountCredentialsProvider } from "@ydbjs/auth-yandex-cloud";
 
 let driver;
 let sql;
@@ -16,9 +16,20 @@ export async function getDatabase() {
     const connectionString = process.env.YDB_CONNECTION_STRING;
     if (!connectionString) throw new Error("YDB_CONNECTION_STRING is not configured");
 
-    const nextDriver = new Driver(connectionString, {
-      credentialsProvider: new MetadataCredentialsProvider(),
-    });
+    const rawKey = process.env.YDB_SERVICE_ACCOUNT_KEY_JSON;
+    const keyFile = process.env.YDB_SERVICE_ACCOUNT_KEY_FILE_CREDENTIALS;
+    let credentialsProvider;
+    if (rawKey) {
+      let key;
+      try { key = JSON.parse(rawKey); }
+      catch { throw new Error("YDB_SERVICE_ACCOUNT_KEY_JSON must contain valid service-account key JSON"); }
+      credentialsProvider = new ServiceAccountCredentialsProvider(key);
+    } else if (keyFile) {
+      credentialsProvider = ServiceAccountCredentialsProvider.fromFile(keyFile);
+    } else {
+      throw new Error("YDB auth is not configured for Serverless Containers. Set YDB_SERVICE_ACCOUNT_KEY_JSON or YDB_SERVICE_ACCOUNT_KEY_FILE_CREDENTIALS.");
+    }
+    const nextDriver = new Driver(connectionString, { credentialsProvider });
     try {
       await nextDriver.ready();
       driver = nextDriver;
