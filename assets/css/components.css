@@ -1092,3 +1092,14 @@ body.entry-open .bottom-nav { display:none; }
   .profile-menu-group { padding-left:11px; padding-right:11px; }
   .profile-menu-item { min-height:52px; }
 }
+
+
+/* beta 1.99 — shareable cashback collection */
+.share-collection-card{display:grid;gap:13px;margin:18px 0;padding:17px;border:1px solid #e8def7;border-radius:20px;background:linear-gradient(120deg,#fbf8ff 0%,#f1eaff 58%,#fff7fb 100%);box-shadow:0 7px 22px rgba(83,55,125,.07)}
+.share-collection-card__copy{display:grid;gap:6px}
+.share-collection-card__eyebrow{color:#8b69bd;font-size:9px;font-weight:850;letter-spacing:1.15px}
+.share-collection-card__copy strong{color:#38264f;font-size:15px;letter-spacing:-.25px}
+.share-collection-card__copy p{margin:0;color:#786b89;font-size:11px;line-height:1.45}
+.share-collection-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;padding:10px 15px;border:0;border-radius:14px;background:linear-gradient(105deg,#8052c8,#a36cda);color:#fff;font:inherit;font-size:12px;font-weight:800;box-shadow:0 6px 15px rgba(117,75,183,.2)}
+.share-collection-button span{font-size:17px}
+.share-collection-button:disabled{opacity:.65}
