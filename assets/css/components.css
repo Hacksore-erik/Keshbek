@@ -964,3 +964,35 @@ body.entry-open .bottom-nav { display:none; }
 .diagnostic-card>small{color:#9a91a6;font-size:10px;line-height:1.4}
 
 .auth-status--warning{color:#8a5a08;background:#fff3d6}
+
+
+/* Profile refresh — beta 1.94 */
+.profile-page { padding-bottom:28px; }
+.profile-page > h1 { margin-bottom:16px; font-size:27px; letter-spacing:-.7px; }
+.profile-account-panel { margin-bottom:14px; padding:10px; border:1px solid #eee7f6; border-radius:22px; background:linear-gradient(145deg,#fff 0%,#f8f4ff 100%); box-shadow:0 8px 24px rgba(62,39,91,.055); }
+.profile-user-card { border:0; border-radius:15px; background:transparent; box-shadow:none; padding:8px; }
+.profile-avatar { border-radius:17px; background:linear-gradient(145deg,#ff654d,#e63e26); box-shadow:0 6px 15px rgba(230,62,38,.18); }
+.profile-user-copy strong { font-size:15px; letter-spacing:-.2px; }
+.profile-user-copy small { line-height:1.4; }
+.profile-login-hint { display:flex; align-items:flex-start; gap:11px; margin:9px 5px 2px; padding:12px; border-radius:15px; background:#fff; }
+.profile-login-hint[hidden] { display:none; }
+.profile-login-hint>span { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; border-radius:11px; color:#7548c9; background:#f0e9ff; font-size:18px; }
+.profile-login-hint p { display:grid; gap:4px; margin:0; }
+.profile-login-hint strong { color:#3d2c50; font-size:12px; }
+.profile-login-hint small { color:#81778e; font-size:11px; line-height:1.4; }
+.profile-menu { padding:5px 14px; }
+.profile-menu-item { min-height:58px; gap:13px; }
+.profile-menu-item > span:nth-child(2) { display:grid; gap:3px; }
+.profile-menu-item > span:nth-child(2) strong { font-size:13px; }
+.profile-menu-item > span:nth-child(2) small { color:var(--muted); font-size:10px; line-height:1.35; }
+.profile-menu-item:active { background:#faf7ff; }
+.profile-promo-image { margin:14px 0; }
+.admin-page { padding-bottom:28px; }
+.admin-page__intro { margin:-7px 0 16px; color:var(--muted); font-size:12px; line-height:1.5; }
+.admin-page .diagnostic-card { margin:0 0 13px; }
+.admin-log-meta { color:#7f718f; font-size:11px; }
+.admin-status-card { display:grid; gap:0; margin-top:14px; padding:16px; border:1px solid #ece5f5; border-radius:18px; background:#fff; }
+.admin-status-card>strong { margin-bottom:10px; color:#35234b; font-size:14px; }
+.admin-status-card>div { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #f1edf5; font-size:12px; }
+.admin-status-card>div span { color:var(--muted); }
+.admin-status-card>div b { color:#49365f; text-align:right; }
