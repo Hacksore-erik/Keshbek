@@ -1058,3 +1058,37 @@ body.entry-open .bottom-nav { display:none; }
   0%,18% { left:-42%; opacity:0; } 28% { opacity:.9; } 55%,100% { left:125%; opacity:0; }
 }
 @media (prefers-reduced-motion:reduce) { .profile-login-card::before { animation:none; display:none; } }
+
+/* beta 1.98 — compact account entry and clearer profile navigation */
+.profile-account-panel { margin-bottom:11px; padding:7px; border-radius:20px; }
+.profile-user-card { min-height:64px; padding:6px 7px; gap:11px; }
+.profile-avatar { width:42px; height:42px; flex-basis:42px; border-radius:14px; font-size:19px; }
+.profile-user-copy { gap:3px; }
+.profile-user-copy strong { font-size:14px; line-height:1.2; }
+.profile-user-copy small { font-size:10.5px; line-height:1.3; }
+.profile-user-copy .auth-status { font-size:9.5px; }
+.profile-chevron { font-size:21px; }
+.profile-login-card { min-height:0; margin:0 0 13px; padding:11px 12px; gap:9px; border-radius:16px; }
+.profile-login-card__icon { width:32px; height:32px; flex-basis:32px; border-radius:10px; font-size:17px; }
+.profile-login-card__copy { gap:2px; }
+.profile-login-card__copy strong { font-size:12px; }
+.profile-login-card__copy p { font-size:10.5px; line-height:1.38; }
+.profile-login-card__arrow { font-size:20px; }
+.profile-menu { display:grid; gap:10px; overflow:visible; padding:0; border:0; background:transparent; box-shadow:none; }
+.profile-menu-group { overflow:hidden; padding:5px 14px; border:1px solid #eee8f6; border-radius:18px; background:#fff; box-shadow:0 4px 14px rgba(50,35,80,.035); }
+.profile-menu-heading { margin:8px 2px 4px; color:#988ba8; font-size:9px; font-weight:800; letter-spacing:1.05px; }
+.profile-menu-item { min-height:55px; gap:11px; }
+.profile-menu-item > span:nth-child(2) { gap:2px; }
+.profile-menu-item > span:nth-child(2) strong { font-size:12px; font-weight:700; }
+.profile-menu-item > span:nth-child(2) small { font-size:10px; line-height:1.3; }
+.profile-menu-icon { width:31px; height:31px; flex-basis:31px; border-radius:11px; font-size:15px; }
+.profile-menu-item--logout { margin-top:3px; color:#a34d62; }
+.profile-menu-item--logout .profile-menu-icon { color:#a34d62; background:#fff0f2; }
+.profile-promo-image { margin:13px 0 8px; }
+@media (max-width:380px) {
+  .profile-user-card { min-height:60px; padding:5px; }
+  .profile-user-copy small { font-size:10px; }
+  .profile-login-card { padding:10px; }
+  .profile-menu-group { padding-left:11px; padding-right:11px; }
+  .profile-menu-item { min-height:52px; }
+}
