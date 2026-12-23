@@ -351,7 +351,7 @@ app.post("/api/state/read", requireAllowedOrigin, requireSession, async (req, re
 });
 
 app.post("/api/state", requireAllowedOrigin, requireSession, async (req, res) => {
-  const state = req.body;
+  const { sessionToken: _sessionToken, ...state } = req.body || {};
   if (!state || typeof state !== "object" || Array.isArray(state)) {
     return res.status(400).json({ error: "invalid_state" });
   }
