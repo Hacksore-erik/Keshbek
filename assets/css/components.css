@@ -1030,3 +1030,31 @@ body.entry-open .bottom-nav { display:none; }
   .profile-login-card { padding:12px; gap:10px; }
   .profile-login-card__copy p { font-size:11px; }
 }
+
+
+/* beta 1.96 — standalone premium data-protection card */
+.profile-login-card {
+  position:relative; isolation:isolate; overflow:hidden;
+  margin:0 0 16px; padding:16px 15px; min-height:88px;
+  border:1px solid rgba(187,151,235,.42); border-radius:20px;
+  background:linear-gradient(112deg,#fff 0%,#f7f0ff 35%,#fff8fc 68%,#f1eaff 100%);
+  box-shadow:0 8px 24px rgba(111,75,164,.10),inset 0 1px 0 rgba(255,255,255,.95);
+}
+.profile-login-card::before {
+  content:""; position:absolute; z-index:-1; inset:-45% auto -45% -42%;
+  width:36%; transform:rotate(22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.0),rgba(255,255,255,.82),rgba(255,255,255,.08),transparent);
+  filter:blur(2px); animation:profile-card-shimmer 5.2s ease-in-out infinite; pointer-events:none;
+}
+.profile-login-card::after {
+  content:""; position:absolute; z-index:-1; inset:0; border-radius:inherit;
+  background:radial-gradient(ellipse at 92% 0%,rgba(207,174,255,.24),transparent 42%); pointer-events:none;
+}
+.profile-login-card__icon { background:rgba(255,255,255,.88); box-shadow:0 4px 14px rgba(115,79,165,.12); }
+.profile-login-card__copy strong { font-size:13.5px; letter-spacing:-.2px; }
+.profile-login-card__copy p { color:#6f647e; font-size:11.8px; line-height:1.5; }
+.profile-login-card__arrow { color:#8d6ab8; }
+@keyframes profile-card-shimmer {
+  0%,18% { left:-42%; opacity:0; } 28% { opacity:.9; } 55%,100% { left:125%; opacity:0; }
+}
+@media (prefers-reduced-motion:reduce) { .profile-login-card::before { animation:none; display:none; } }
