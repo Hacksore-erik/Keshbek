@@ -1,8 +1,8 @@
-import { BANKS } from "./config.js?v=beta-2.02";
-import { loadState, saveState } from "./storage.js?v=beta-2.02";
-import { recognizeImage } from "./ocr.js?v=beta-2.02";
-import { parseOffers } from "./parser.js?v=beta-2.02";
-import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-2.02";
+import { BANKS } from "./config.js?v=beta-2.03";
+import { loadState, saveState } from "./storage.js?v=beta-2.03";
+import { recognizeImage } from "./ocr.js?v=beta-2.03";
+import { parseOffers } from "./parser.js?v=beta-2.03";
+import { $, showToast, renderOffers, renderCategories, renderFilters, renderHistory, renderReviewRows, addReviewRow } from "./ui.js?v=beta-2.03";
 
 const state = loadState();
 
@@ -50,7 +50,7 @@ function clearDiagnosticJournal() {
 
 function downloadDiagnosticJournal() {
   let entries=[]; try { entries=JSON.parse(localStorage.getItem(DIAG_KEY)||"[]"); } catch {}
-  const report={product:"Кэшбекус",appVersion:"beta 2.02",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
+  const report={product:"Кэшбекус",appVersion:"beta 2.03",createdAt:new Date().toISOString(),platform:navigator.userAgent,currentPage:location.pathname,authChoice:localStorage.getItem(AUTH_CHOICE_KEY)||"not_selected",authVerified,cloudSyncReady,entriesCount:entries.length,note:"Журнал не содержит OAuth-токены, пароли или содержимое банковских данных.",entries};
   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url; link.download=`keshbekus-error-log-${new Date().toISOString().replace(/[:.]/g,"-")}.json`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   showToast(entries.length ? `Журнал скачан. Записей: ${entries.length}.` : "Журнал скачан. Ошибок пока не записано.");
@@ -610,7 +610,7 @@ $("#clearHistoryButton").addEventListener("click", () => {
 $("#showAllButton").addEventListener("click", () => { activeFilter = "Все"; activeCategory = "Все"; refresh(); });
 $("#resetCategoryButton").addEventListener("click", () => { activeCategory = "Все"; refresh(); });
 
-/* beta 2.02 — personal subscription tracker */
+/* beta 2.03 — personal subscription tracker */
 let editingSubscriptionId = null;
 const subscriptionMoney = value => new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(Number(value)||0) + " ₽";
 const subscriptionDate = value => { const d = new Date(value+"T12:00:00"); return Number.isNaN(d.getTime()) ? "Дата не указана" : d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"}); };
@@ -862,7 +862,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
   restart();
 })();
 
-// beta 2.02 — shareable cashback collection card (local-only, no bank connection)
+// beta 2.03 — shareable cashback collection card (local-only, no bank connection)
 function roundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
 }
